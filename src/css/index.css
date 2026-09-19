@@ -1,12 +1,11 @@
 @import url(basics.css);
 
-.pageBody {
-    padding-top: 0;
-    height: 100vh;
+body {
     display: flex;
     flex-direction: column;
     gap: 1.6vh;
     justify-content: center;
+    background-color: var(--bg);
 }
 .app-version {
     color: var(--text-dark-gray);
@@ -21,6 +20,23 @@
     padding: 1vh .6vw;
     border-radius: 1vh;
     display: none;
+}
+.sidebar-chapter-section {
+    max-height: 39.5vh;
+    border-radius: 1vh;
+    display: flex;
+    flex-direction: column;
+    gap: 1.1vh;
+    overflow: hidden;
+    overflow-y: auto;
+}
+.sidebar-chapter-section::-webkit-scrollbar {
+    display: none;
+}
+.sidebar-chapter-section .sidebar-btn span {
+    display: flex;
+    flex-direction: row;
+    gap: .55vw;
 }
 #config[data-tooltip]::after {
     transform: translate(-90%, -200%);
@@ -77,6 +93,28 @@
     align-items: center;
     width: fit-content;
 }
+#content {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    /* margin: 0 0 0 4.5vw; */
+    flex: 1;min-width: 0;
+    height: 100%;
+    background-color: var(--bg);
+}
+.shell-page {
+    display: flex;
+    width: 100%;
+    position: relative;
+    flex-direction: row;
+    min-height: 0;
+    height: 94.3vh;
+    flex: 1;
+}
+.sidebar-space {
+    width: 3.56vw;
+    padding: 0 .55vw;
+}
 .boltnotes-logo {
     height: 11.5vh;
     width: 100vw;
@@ -93,7 +131,7 @@
     flex-direction: row;
     align-items: center;
     justify-content: center;
-    margin: 0 1vw 0 1vw;
+    margin: 1.8vh 1vw 0 1vw;
 }
 
 /* Páginas */
@@ -118,7 +156,7 @@
 }
 .page-infos {
     height: 46vh;
-    margin: 0 1vw;
+    margin: 0 1vw 1.8vh 1vw;
     display: flex;
     flex-direction: column;
     gap: 1.5vh;
@@ -412,6 +450,12 @@
     background-color: var(--tab-active);
     z-index: 10;
 }
+.game.jogando:hover {
+    transform: scale(1.015);
+    cursor: pointer;
+    background-color: transparent;
+    z-index: 10;
+}
 .game-cover {
     height: 25vh;
     object-fit: cover;
@@ -453,6 +497,8 @@
     display: flex;
     justify-content: center;
     overflow: hidden;
+    white-space: normal;
+    word-break: break-word;
 }
 /* Status dos jogos */
 .playingNow-panel .status {
@@ -702,7 +748,7 @@
 .toPlay-panel {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(16vw, 1fr));
-    grid-auto-rows: 30vh;
+    grid-auto-rows: 28.75vh;
     padding: .25vh .25vw .25vh .25vw;
     width: 100%;
     border-radius: 1.3vh;
@@ -1387,9 +1433,9 @@
     z-index: 98;
     background: rgba(0,0,0,.6);
     margin: 0;
-    width: 95.3vw;
+    width: 100%;
     height: 100vh;
-    margin: 0 0 0 4.7vw;
+    /* margin: 0 0 0 4.7vw; */
     transition: background 1s linear;
     animation: popupBGIn .5s ease forwards;
     backdrop-filter: blur(4px);
