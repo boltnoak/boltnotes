@@ -1,33 +1,82 @@
-// JSON FILES
+/// JSON FILES ///
 const REVIEWS_FILE = "Fortnite/reviews.json";
 const STATS_FILE = "Fortnite/stats.json";
 
-const urlParams = new URLSearchParams(window.location.search);
-
-/////////////////
 /// VARIÁVEIS ///
-/////////////////
 let reviews = {};
 let stats = {};
 let cachedSeasons = null;
+let cachedChapters = null;
+let cachedReleaseDates = null;
 let seasonTemplateHTML = null;
-let chapterNum = urlParams.get('num');
-let currentChapter = `c${chapterNum}`;
-let chaptersMax = null;
-let chaptersMin = null;
+let currentChapter = sessionStorage.getItem('fortniteChapter');
 
-async function loadCloudSeasonInfo() {
-    if (cachedSeasons) return cachedSeasons;
+async function loadReleaseDates() {
+    if (cachedReleaseDates) return cachedReleaseDates;
+
+    const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-releaseDates.json`;
+    const content = await fetchWithCache(url, 'fn-seasons-releaseDates');
+    cachedReleaseDates = content || {};
+    return cachedReleaseDates;
+}
+
+const isChapterKey = (key) => /^chapter\d+$/i.test(key);
+
+function flattenSeasons(raw) {
+    const flat = {};
+    for (const [chapterKey, chapter] of Object.entries(raw)) {
+        if (!chapter || typeof chapter !== 'object') continue;
+        for (const [code, info] of Object.entries(chapter)) {
+            if (!info || typeof info !== 'object') continue;
+            flat[code] = { ...info, chapter: chapterKey };
+        }
+    }
+    return flat;
+}
+
+async function loadCloudChapters() {
+    if (cachedChapters) return cachedChapters;
 
     const config = await getConfig();
     const language = config.language || "en";
-
     const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-${language}.json`;
 
     const content = await fetchWithCache(url, `fn-seasons-${language}`);
-    cachedSeasons = content || {};
+    cachedChapters = content || {};
+    cachedSeasons = flattenSeasons(cachedChapters);
+    return cachedChapters;
+}
+
+async function loadCloudSeasonInfo() {
+    if (!cachedSeasons) await loadCloudChapters();
     return cachedSeasons;
 }
+
+function getChapterName(key) {
+    return cachedChapters?.[key]?.name ?? key;
+}
+function getChapterOf(code) {
+    const key = cachedSeasons?.[code]?.chapter;
+    if (!key) return null;
+    return { key, name: getChapterName(key) };
+}
+function getChapterShort(key) {
+    const num = key.match(/^chapter(\d+)$/i)?.[1];
+    return num ? `C${num}` : `${getChapterName(key)} `;
+}
+function getChapterNumbers() {
+    return Object.keys(cachedChapters || {})
+        .filter(isChapterKey)
+        .map(key => parseInt(key.replace(/\D/g, ''), 10))
+        .sort((a, b) => a - b);
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    await loadCloudChapters();
+    const nums = getChapterNumbers();
+    chaptersMax = Math.max(...nums);
+    chaptersMin = Math.min(...nums);
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
     const data = await loadCloudSeasonInfo();
@@ -74,7 +123,6 @@ async function bootFortnite() {
     const progress = document.querySelector('.progress');
     const bar = document.getElementById('fortnite-progress');
 
-    // 1) Já tem assets locais: abre na hora, atualiza em segundo plano
     if (await readLocalManifest()) {
         screen.remove();
         await initFortnitePage();
@@ -85,7 +133,6 @@ async function bootFortnite() {
         return;
     }
 
-    // 2) Primeira vez: precisa baixar, então bloqueia com progresso (como antes)
     let screenShown = false;
     const showScreen = () => {
         if (screenShown) return;
@@ -115,7 +162,7 @@ async function bootFortnite() {
 
 async function refreshAfterAssetUpdate() {
     const data = await loadCloudSeasonInfo();
-    if (urlParams.has('num')) await renderChapter(data, currentChapter);
+    await renderChapter(data, currentChapter);
     await loadChaptersGrid();
 }
 bootFortnite();
@@ -144,12 +191,10 @@ async function initData() {
         }
         if (added) await saveJson(STATS_FILE, window.stats);
 
-        const hasChapter = urlParams.has('num');
-
-        if (hasChapter) {
+        if (currentChapter) {
             await renderChapter(data, currentChapter);
         } else {
-            await toggleChapterGrid();
+            navigateChapter(Object.keys(cachedChapters)[0]);
         }
     } catch (err) {
         console.error("Erro ao inicializar:", err);
@@ -191,18 +236,20 @@ async function updateStatsJSON(status, mode) {
     textSeason.textContent = season[status];
 }
 
-async function renderChapter(seasonsData, chapter) {
+async function renderChapter(seasonsData, chapterKey) {
     const list = document.getElementById('seasons-list-container');
-
-    if (!list) return;  
+    if (!list) return;
     list.innerHTML = '';
 
     document.querySelectorAll('.chapter-list-chapter').forEach(btn => btn.classList.remove('active'));
-    const activeChapterBtn = document.querySelector(`.chapter-list-chapter[data-chapter="${chapter.replace('c','')}"]`);
-    if (activeChapterBtn) { activeChapterBtn.classList.add('active'); };
+    const activeChapterBtn = document.querySelector(`.chapter-list-chapter[data-chapter="${CSS.escape(chapterKey)}"]`);
+    if (activeChapterBtn) activeChapterBtn.classList.add('active');
 
     const template = document.getElementById('season-template');
-    const keys = Object.keys(seasonsData).filter(code => code.startsWith(chapter)).reverse();
+    const keys = Object.keys(seasonsData)
+        .filter(code => seasonsData[code].chapter === chapterKey)
+        .reverse();
+
     for (const code of keys) {
         const info = seasonsData[code];
         const clone = template.content.cloneNode(true);
@@ -223,11 +270,11 @@ async function renderChapter(seasonsData, chapter) {
 
         if (card) card.dataset.code = code;
         if (title) {
-            const match = /^c(\d+)s(\d+)$/i.exec(code);
-            const isMiniSeason = /^c\d+ms\d+$/i.test(code);
+            const isMiniSeason = /ms\d+$/i.test(code);
+            const match = isMiniSeason ? null : code.match(/(\d+)$/)?.[0];
             let prefix = '';
             if (match) {
-                prefix = `${window._t?.['fn-season']} ${match[2]} —`;
+                prefix = `${window._t?.['fn-season']} ${match} —`;
             } else if (!isMiniSeason) {
                 prefix = window._t?.['fn-season'] || '';
             }
@@ -250,6 +297,8 @@ async function renderChapter(seasonsData, chapter) {
 async function fillValues() {
     const seasons = new Set([...Object.keys(window.stats)]);
 
+    await loadReleaseDates();
+
     for (const code of seasons) {
         const info = cachedSeasons[code] || {};
         const statsData = window.stats[code] || {};
@@ -263,7 +312,7 @@ async function fillValues() {
         if (levels) levels.textContent = statsData.levels || "0";
         if (wins) wins.textContent = statsData.wins || "0";
         if (releaseDate) {
-            const releaseDateFormated = await formatDate(info.releaseDate, 'default');
+            const releaseDateFormated = await formatDate(cachedReleaseDates[code], 'default');
             releaseDate.textContent = releaseDateFormated ? ` ${releaseDateFormated}` : "Sem data";
         }
     }
@@ -402,15 +451,7 @@ function resetMapZoom() {
 }
 
 async function bindSidebarEvents() {
-    document.querySelectorAll('.chapter-list-chapter[data-nav]').forEach(btn => {
-        btn.onclick = async (e) => {
-            e.preventDefault();
-            document.body.classList.remove('chaptersList');
-            document.querySelector('.chapter-list-chapters-grid').classList.remove('active');
-            await navigateChapter(btn.dataset.chapter);
-        };
-    });
-    document.querySelectorAll('#chapter[data-nav]').forEach(btn => {
+    document.querySelectorAll('.chapter-list-chapter[data-chapter], #chapter[data-chapter]').forEach(btn => {
         btn.onclick = async (e) => {
             e.preventDefault();
             document.body.classList.remove('chaptersList');
@@ -419,79 +460,61 @@ async function bindSidebarEvents() {
         };
     });
 }
+
 
 const chaptersGridBtn = document.querySelector('.chapter-list-chapters-grid');
 chaptersGridBtn.addEventListener('click', async (e) => {
     e.preventDefault();
-    await toggleChapterGrid(chaptersGridBtn.dataset.nav);
-})
+    await toggleChapterGrid();
+});
 async function toggleChapterGrid() {
+    currentChapter = null;
+    sessionStorage.removeItem('fortniteChapter');
+
     document.body.classList.add('chaptersList');
-    document.querySelectorAll('.chapter-list-chapter').forEach((e) => {
-        e.classList.remove('active');
-    })
+    document.querySelectorAll('.chapter-list-chapter').forEach(e => e.classList.remove('active'));
     chaptersGridBtn.classList.add('active');
 }
-
 async function loadChaptersGrid() {
-    const data = await loadCloudSeasonInfo();
-    if (!data) return;
+    await loadCloudChapters();
+    const chapters = Object.entries(cachedChapters);
+    if (!chapters.length) return;
 
-    const chapters = [...new Set(
-        Object.keys(data)
-            .map(key => key.match(/^c\d+/i)?.[0])
-    )];
-
-    document.querySelector('.chapter-section').innerHTML = chapters.map((e) => {
-        const number = e.replace('c', '');
-        return `<a id="chapter" data-chapter="${number}" class="button" data-nav="pages/fortnite.html?num=${number}">
-                    <div class="chapter-image-div">
-                        <img class="chapter-image" src="documents://Fortnite/Assets/chapter${number}-cover.jpg">
-                    </div>
-                    <p class="title"><span data-i18n="fn-chapter">Capítulo</span> ${number}</p>
-                </a>`;
-    }).join('');
+    document.querySelector('.chapter-section').innerHTML = chapters.map(([key, chapter]) => `
+        <a id="chapter" data-chapter="${key}" class="button">
+            <div class="chapter-image-div">
+                <img class="chapter-image" src="documents://Fortnite/Assets/${key}-cover.jpg">
+            </div>
+            <p class="title">${chapter.name}</p>
+        </a>`).join('');
+    await bindSidebarEvents();
     applyLocale();
-}
-
-async function navigateChapter(chpater) {
-    const data = await loadCloudSeasonInfo();
-
-    window.parent.document.querySelector('#nav-fortnite-main').dataset.nav = 'pages/fortnite.html?num=' + chpater || 'pages/fortnite.html';
-    sessionStorage.setItem('fortniteLastUrl', chpater);
-
-    await renderChapter(data, 'c' + chpater);
 }
 async function loadChapters() {
     const list = document.querySelector('.chapter-list');
-    const data = await loadCloudSeasonInfo();
-    if (!data || !list) return;
+    await loadCloudChapters();
+    if (!list) return;
 
-    const chapters = [...new Set(
-        Object.keys(data)
-            .map(key => key.match(/^c\d+/i)?.[0])
-            .filter(Boolean)
-    )].sort((a, b) => {
-        const numA = parseInt(a.replace('c', ''), 10);
-        const numB = parseInt(b.replace('c', ''), 10);
-        return numB - numA;
-    });
-    const chaptersHtml = chapters.map((e) => {
-        const number = e.replace('c', '');
-        return `<a class="chapter-list-chapter top-tab" data-chapter="${number}" data-nav="pages/fortnite.html?num=${number}">
-                    <i class="fa-solid fa-book"></i>
-                    <span><span data-i18n="fn-chapter">Capítulo</span> ${number}</span>
-                </a>`;
-    }).join('');
-    list.insertAdjacentHTML('beforeend', chaptersHtml);
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentNum = urlParams.get('num');
-    if (currentNum) {
+    list.insertAdjacentHTML('beforeend', Object.entries(cachedChapters).map(([key, chapter]) => `
+        <a class="chapter-list-chapter top-tab" data-chapter="${key}">
+            <i class="fa-solid fa-hashtag"></i>
+            <span>${chapter.name}</span>
+        </a>`).join(''));
+
+    if (currentChapter) {
         document.querySelectorAll('.chapter-list-chapter').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.chapter === currentNum);
+            btn.classList.toggle('active', btn.dataset.chapter === currentChapter);
         });
     }
     await bindSidebarEvents();
+}
+async function navigateChapter(chapterKey) {
+    const data = await loadCloudSeasonInfo();
+
+    currentChapter = chapterKey;
+    sessionStorage.setItem('fortniteChapter', chapterKey);
+
+    await renderChapter(data, chapterKey);
 }
 
 document.querySelector('.chapter-list')?.addEventListener('wheel', e => {
@@ -547,19 +570,23 @@ async function openSeasonPopup(code) {
     character.src = `documents://Fortnite/Assets/${code}-character.png`;
     map.dataset.code = code;
 
+    const chapter = getChapterOf(code);
+    const chapterLabel = getChapterShort(chapter.key);
+
     const seasonLabel = window._t?.['fn-season'];
     const seasonLetter = seasonLabel ? seasonLabel.trim().charAt(0).toUpperCase() : 'T';
-    const match = /^c(\d+)s(\d+)$/i.exec(code);
-    const isMiniSeason = /^c\d+ms\d+$/i.test(code);
+    const isMiniSeason = /ms\d+$/i.test(code);
+    const match = isMiniSeason ? null : code.toUpperCase().match(/S(\d+)$/);
     let prefix = '';
     if (match) {
-        prefix = `C${match[1]}${seasonLetter}${match[2]} —`;
+        prefix = `${chapterLabel}${seasonLetter}${match[1]} —`;
     } else if (!isMiniSeason) {
-        prefix = seasonLabel || 'Temporada';
+        prefix = `${match[1]} —`;
     }
     name.textContent = `${prefix} ${season.name}`.trim();
 
-    releaseDate.textContent = await formatDate(season.releaseDate, 'default');
+    await loadReleaseDates();
+    releaseDate.textContent = await formatDate(cachedReleaseDates[code], 'default');
     wins.textContent = stats.wins;
     levels.textContent = stats.levels;
     rating.textContent = stats.rating;

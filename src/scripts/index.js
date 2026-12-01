@@ -1,5 +1,6 @@
 /// VARIÁVEIS ///
 let cachedSeasons = null;
+let cachedChapters = null;
 let saveTimeout = null;
 let statsReady = false;
 let reviews = {};
@@ -130,16 +131,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 ////////////////
 /// FORTNITE ///
 ////////////////
-async function loadCloudSeasonInfo() {
-    if (cachedSeasons) return cachedSeasons;
+function flattenSeasons(raw) {
+    const flat = {};
+    for (const [chapterKey, chapter] of Object.entries(raw)) {
+        if (!chapter || typeof chapter !== 'object') continue;
+        for (const [code, info] of Object.entries(chapter)) {
+            if (!info || typeof info !== 'object') continue;
+            flat[code] = { ...info, chapter: chapterKey };
+        }
+    }
+    return flat;
+}
+async function loadCloudChapters() {
+    if (cachedChapters) return cachedChapters;
 
     const config = await getConfig();
     const language = config.language || "en";
-
     const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-${language}.json`;
 
     const content = await fetchWithCache(url, `fn-seasons-${language}`);
-    cachedSeasons = content || {};
+    cachedChapters = content || {};
+    cachedSeasons = flattenSeasons(cachedChapters);
+    return cachedChapters;
+}
+async function loadCloudSeasonInfo() {
+    if (!cachedSeasons) await loadCloudChapters();
     return cachedSeasons;
 }
 
