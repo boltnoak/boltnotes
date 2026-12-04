@@ -6,6 +6,22 @@ const NOTES_FILE = "Games/notes.json";
 let deleteMode = false;
 let gameToDelete = null;
 
+const coverCache = new Map();
+function applyCachedCover(game) {
+    const c = coverCache.get(game.name);
+    if (!c) return false;
+    game._cachedCover = c.cover;
+    game._cachedHero = c.hero;
+    game._cachedLogo = c.logo;
+    return true;
+}
+function disposeCards(container) {
+    container?.querySelectorAll('.game').forEach(c => {
+        gameCardObserver.unobserve(c);
+        c.gameData = null;
+    });
+}
+
 function enableWheelScroll(selector) {
     const panel = document.querySelector(selector);
     if (!panel) return;
@@ -121,17 +137,13 @@ const gameCardObserver = new IntersectionObserver((entries, observer) => {
         const game = card.gameData;
 
         try {
-            if (!game._cachedCover) {
+            if (!game._cachedCover && !applyCachedCover(game)) {
                 const { cover, hero, logo } = await ensureCover({
-                    appid: game.appid,
-                    name: game.name,
-                    cover: game.cover,
-                    hero: game.hero,
-                    logo: game.logo
+                    appid: game.appid, name: game.name,
+                    cover: game.cover, hero: game.hero, logo: game.logo
                 });
-                game._cachedCover = cover;
-                game._cachedHero = hero;
-                game._cachedLogo = logo;
+                coverCache.set(game.name, { cover, hero, logo });
+                applyCachedCover(game);
             }
         } catch (e) {
             console.error("Erro ao carregar capa:", game.name, e);
@@ -166,6 +178,7 @@ async function loadGames() {
     const toPlayDiv  = document.querySelector(".toPlay-panel");
     const list       = document.getElementById("view-campaigns");
     if (!playingNow || !toPlayDiv) return;
+    disposeCards(playingNow); disposeCards(toPlayDiv); disposeCards(list);
 
     const sort = document.querySelector(".sortingOptions-trigger")?.dataset.value || "date-recent";
     const listaStats = Array.isArray(stats) ? stats : (stats.games || []);
@@ -370,13 +383,16 @@ async function createGameCard(game, isPlaying = false, completedIndex = null) {
     div.gameData = game;
     div.addEventListener('mouseenter', () => {
         const hero = game._cachedHero;
-        // console.log('Preload - ', game.name, { hero, loaded: game._heroPreloaded });
         if (hero && !game._heroPreloaded) {
             game._heroPreloaded = true;
             new Image().src = hero.replace(/\\/g, '/');
         }
     });
-    gameCardObserver.observe(div);
+    if (applyCachedCover(game)) {
+        img.src = game._cachedCover;
+    } else {
+        gameCardObserver.observe(div);
+    }
 
     return div;
 }
@@ -414,16 +430,16 @@ async function loadStatus() {
     }
 }
 
-// function updateFade() {
-//     const scrollTop = panel.scrollTop;
-//     const scrollBottom = panel.scrollHeight - panel.clientHeight - scrollTop;
-
-//     panel.style.setProperty('--fade-top', scrollTop > 0 ? '2vh' : '0');
-//     panel.style.setProperty('--fade-bottom', scrollBottom > 0 ? '2vh' : '0');
-// }
-
-// panel.addEventListener('scroll', updateFade);
-// updateFade();
+let refreshTimer;
+window.addEventListener('message', (e) => {
+    if (e.data?.type !== 'data-saved' || !String(e.data.file).startsWith('Games/')) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+        cachedGamesDB = cachedCampaignStatus = cachedAchieStatus = cachedNotes = null;
+        loadGames();
+        loadGamesAchie();
+    }, 300);
+});
 
 async function loadGamesAchie() {
     renderIdAchie++;
@@ -438,8 +454,9 @@ async function loadGamesAchie() {
     if (myRenderId !== renderIdAchie) return;
 
     const platinandoNow = document.querySelector(".platinandoNow-panel");
-    const list = document.getElementById("view-achievements");
     const toPlatinarDiv = document.querySelector(".toPlatinar-panel");
+    const list = document.getElementById("view-achievements");
+    disposeCards(platinandoNow); disposeCards(toPlatinarDiv); disposeCards(list);
 
     if (!platinandoNow || !toPlatinarDiv || !list) return;
 
@@ -668,7 +685,11 @@ async function createGameAchieCard(game, completedIndex = null) {
     div.addEventListener('click', () => openGamePopup(div));
 
     div.gameData = game;
-    gameCardObserver.observe(div);
+    if (applyCachedCover(game)) {
+        img.src = game._cachedCover;
+    } else {
+        gameCardObserver.observe(div);
+    }
 
     return div;
 }
