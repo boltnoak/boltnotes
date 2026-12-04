@@ -136,35 +136,6 @@ function createWindow() {
     win.on('unmaximize', () => win.webContents.send('window:maximized-changed', false));
 }
 
-const preloaded = {};
-const PAGES = ['fortnite', 'notes', 'games'];
-
-function createHiddenWindow(name) {
-    const win = new BrowserWindow({
-        show: false,
-        webPreferences: {
-            preload: path.join(__dirname, 'preload.js')
-        }
-    });
-    win.loadFile(path.join(BUNDLE, 'pages', `${name}.html`));
-    preloaded[name] = win;
-    return win;
-}
-function preloadAll() { PAGES.forEach(name => createHiddenWindow(name)) }
-
-const MIME = {
-    '.png': 'image/png',
-    '.jpg': 'image/jpeg',
-    '.jpeg': 'image/jpeg',
-    '.gif': 'image/gif',
-    '.webp': 'image/webp',
-    '.svg': 'image/svg+xml',
-    '.mkv': 'video/x-matroska',
-    '.mp4': 'video/mp4',
-    '.webm': 'video/webm',
-    '.txt': 'text/plain; charset=utf-8',
-    '.json': 'application/json',
-};
 const ROOT_FOLDERS = ['Notes', 'Fortnite', 'Games'];
 const ROOT_MAP = Object.fromEntries(ROOT_FOLDERS.map(f => [f.toLowerCase(), f]));
 
@@ -233,7 +204,6 @@ if (!gotTheLock && app.isPackaged) {
         });
         
         startFolders();
-        preloadAll();
         makeTray();
 
         if (!configs.start_hidden) {

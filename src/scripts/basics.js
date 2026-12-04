@@ -58,6 +58,7 @@ function saveJson(filePath, data) {
       body: JSON.stringify(data, null, 2),
     });
     if (!res.ok) throw new Error(`Falha ao salvar ${filePath} (HTTP ${res.status})`);
+    if (window.parent !== window) window.parent.postMessage({ type: 'data-saved', file: filePath }, '*');
     return true;
   };
   const result = jsonSaveQueue.then(run);
@@ -251,10 +252,9 @@ async function ensureCover({ appid, name, cover, hero, logo }) {
 
     const [coverRes, heroRes] = await Promise.all([coverP, heroP]);
 
-    await updateImagesJSON(name, {
-        cover: !cover && coverRes && coverRes !== PLACEHOLDER ? onlyFileName(coverRes) : null,
-        hero:  !hero  && heroRes  && heroRes  !== PLACEHOLDER ? onlyFileName(heroRes)  : null,
-    });
+    const newCover = !cover && coverRes && coverRes !== PLACEHOLDER ? onlyFileName(coverRes) : null;
+    const newHero  = !hero  && heroRes  && heroRes  !== PLACEHOLDER ? onlyFileName(heroRes)  : null;
+    if (newCover || newHero) await updateImagesJSON(name, { cover: newCover, hero: newHero });
 
     return { cover: coverRes ?? PLACEHOLDER, hero: heroRes ?? PLACEHOLDER, logo: null };
 }

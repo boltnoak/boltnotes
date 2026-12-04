@@ -239,6 +239,7 @@ async function updateStatsJSON(status, mode) {
 async function renderChapter(seasonsData, chapterKey) {
     const list = document.getElementById('seasons-list-container');
     if (!list) return;
+    list.scrollTop = 0;
     list.innerHTML = '';
 
     document.querySelectorAll('.chapter-list-chapter').forEach(btn => btn.classList.remove('active'));
@@ -282,25 +283,21 @@ async function renderChapter(seasonsData, chapterKey) {
         }
 
         if (releaseDateSpan) releaseDateSpan.id = `${code}-releaseDate`;
-        if (bg) bg.src = `documents://Fortnite/Assets/${code}.jpg`;
-        if (seasonMap) seasonMap.src = `documents://Fortnite/Assets/${code}-map.jpg`;
+        if (bg) { bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = `documents://Fortnite/Assets/${code}.jpg`; }
+        if (seasonMap) { seasonMap.loading = 'lazy'; seasonMap.decoding = 'async'; seasonMap.src = `documents://Fortnite/Assets/${code}-map.jpg`; }
 
         if (ratingSpan) ratingSpan.id = `${code}-rating`;
         if (levelsSpan) levelsSpan.id = `${code}-levels`;
         if (winsSpan) winsSpan.id = `${code}-wins`;
 
         list.appendChild(clone);
-        await fillValues();
     }
+    await fillValues();
 }
 
-async function fillValues() {
-    const seasons = new Set([...Object.keys(window.stats)]);
-
+async function fillValues(codes = Object.keys(window.stats)) {
     await loadReleaseDates();
-
-    for (const code of seasons) {
-        const info = cachedSeasons[code] || {};
+    for (const code of codes) {
         const statsData = window.stats[code] || {};
 
         const rating = document.getElementById(`${code}-rating`);
