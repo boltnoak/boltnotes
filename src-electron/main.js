@@ -145,15 +145,9 @@ if (!gotTheLock && app.isPackaged) {
     app.quit();
 } else {
     app.on('second-instance', () => {
-        const configs = getConfig();
         if (!win) return;
         if (win.isMinimized()) win.restore();
-
-        if (isAutostart && configs.start_hidden) {
-            win.hide();
-        } else {
-            win.show();
-        }
+        win.show();
     });
     app.whenReady().then(async () => {
         const configs = getConfig();
@@ -358,7 +352,8 @@ function manageStartup(openOSstart) {
     if (osType === 'win32') {
         app.setLoginItemSettings({
             openAtLogin: openOSstart,
-            path: app.getPath('exe')
+            path: app.getPath('exe'),
+            args: ['--autostart']
         });
     }
   
@@ -386,7 +381,7 @@ function manageStartup(openOSstart) {
                 iconLine = appId;
             } else {
                 const execPath = process.env.APPIMAGE || app.getPath('exe');
-                execLine = `"${execPath}"`;
+                execLine = `"${execPath}" --autostart`;
                 iconLine = path.join(process.resourcesPath, 'app-icon.png');
             }
 
