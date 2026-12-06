@@ -201,7 +201,8 @@ if (!gotTheLock && app.isPackaged) {
         startFolders();
         makeTray();
 
-        if (!isAutostart && !configs.start_hidden) {
+        const hideOnStart = isAutostart && configs.start_hidden;
+        if (!hideOnStart) {
             createWindow();
         }
         manageStartup(configs.open_on_startup);
