@@ -186,7 +186,7 @@ async function initFeaturedFortnite() {
     await fillValues();
     const status = document.querySelectorAll('.status-info');
     status.forEach((e) => e.classList.add('ready'));
-    document.getElementById('recentSeason-image').src = `documents://Fortnite/Assets/${code}.jpg`;
+    document.getElementById('recentSeason-image').src = `documents://Fortnite/Assets/${code}.webp`;
 }
 
 async function updateStatsJSON(status, mode, el) {

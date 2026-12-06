@@ -271,20 +271,24 @@ async function renderChapter(seasonsData, chapterKey) {
 
         if (card) card.dataset.code = code;
         if (title) {
+            const seasonLabel = window._t?.['fn-season'];
             const isMiniSeason = /ms\d+$/i.test(code);
             const match = isMiniSeason ? null : code.match(/(\d+)$/)?.[0];
             let prefix = '';
             if (match) {
-                prefix = `${window._t?.['fn-season']} ${match} —`;
-            } else if (!isMiniSeason) {
-                prefix = window._t?.['fn-season'] || '';
+                prefix = `${seasonLabel} ${match}`;
+                if (info.name) prefix += ` — ${info.name}`;
+            } else if (isMiniSeason) {
+                prefix = info.name || '';
+            } else {
+                prefix = `${seasonLabel} ${info.name}`;
             }
-            title.textContent = `${prefix} ${info.name}`.trim();
+            title.textContent = prefix;
         }
 
         if (releaseDateSpan) releaseDateSpan.id = `${code}-releaseDate`;
-        if (bg) { bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = `documents://Fortnite/Assets/${code}.jpg`; }
-        if (seasonMap) { seasonMap.loading = 'lazy'; seasonMap.decoding = 'async'; seasonMap.src = `documents://Fortnite/Assets/${code}-map.jpg`; }
+        if (bg) { bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = `documents://Fortnite/Assets/${code}.webp`; }
+        if (seasonMap) { seasonMap.loading = 'lazy'; seasonMap.decoding = 'async'; seasonMap.src = `documents://Fortnite/Assets/${code}-map.webp`; }
 
         if (ratingSpan) ratingSpan.id = `${code}-rating`;
         if (levelsSpan) levelsSpan.id = `${code}-levels`;
@@ -331,7 +335,7 @@ function openMap(el) {
     if (mapPopup && mapImage && code) {
         mapPopup.style.display = "flex";
         
-        mapImage.style.backgroundImage = `url('documents://Fortnite/Assets/${code}-map.jpg')`;
+        mapImage.style.backgroundImage = `url('documents://Fortnite/Assets/${code}-map.webp')`;
         
         prepZoom();
         resetMapZoom();
@@ -480,7 +484,7 @@ async function loadChaptersGrid() {
     document.querySelector('.chapter-section').innerHTML = chapters.map(([key, chapter]) => `
         <a id="chapter" data-chapter="${key}" class="button">
             <div class="chapter-image-div">
-                <img class="chapter-image" src="documents://Fortnite/Assets/${key}-cover.jpg">
+                <img class="chapter-image" src="documents://Fortnite/Assets/${key}-cover.webp">
             </div>
             <p class="title">${chapter.name}</p>
         </a>`).join('');
@@ -562,9 +566,9 @@ async function openSeasonPopup(code) {
     const statusChangers = document.querySelectorAll('.status-changer');
     const ratingToggle = document.querySelector('.season-popup-rating-div');
 
-    banner.src = `documents://Fortnite/Assets/${code}.jpg`;
-    map.src = `documents://Fortnite/Assets/${code}-map.jpg`;
-    character.src = `documents://Fortnite/Assets/${code}-character.png`;
+    banner.src = `documents://Fortnite/Assets/${code}.webp`;
+    map.src = `documents://Fortnite/Assets/${code}-map.webp`;
+    character.src = `documents://Fortnite/Assets/${code}-character.webp`;
     map.dataset.code = code;
 
     const chapter = getChapterOf(code);
@@ -576,11 +580,14 @@ async function openSeasonPopup(code) {
     const match = isMiniSeason ? null : code.toUpperCase().match(/S(\d+)$/);
     let prefix = '';
     if (match) {
-        prefix = `${chapterLabel}${seasonLetter}${match[1]} —`;
-    } else if (!isMiniSeason) {
-        prefix = `${match[1]} —`;
+        prefix = `${seasonLabel} ${match[1]}`;
+        if (season.name) prefix = `${chapterLabel}${seasonLetter}${match[1]} — ${season.name}`;
+    } else if (isMiniSeason) {
+        prefix = `${season.name}`;
+    } else {
+        prefix = `${seasonLabel} ${season.name}`;
     }
-    name.textContent = `${prefix} ${season.name}`.trim();
+    name.textContent = prefix.trim();
 
     await loadReleaseDates();
     releaseDate.textContent = await formatDate(cachedReleaseDates[code], 'default');
