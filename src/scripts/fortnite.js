@@ -20,8 +20,6 @@ async function loadReleaseDates() {
     return cachedReleaseDates;
 }
 
-const isChapterKey = (key) => /^chapter\d+$/i.test(key);
-
 function flattenSeasons(raw) {
     const flat = {};
     for (const [chapterKey, chapter] of Object.entries(raw)) {
@@ -52,17 +50,15 @@ async function loadCloudSeasonInfo() {
     return cachedSeasons;
 }
 
-function getChapterName(key) {
-    return cachedChapters?.[key]?.name ?? key;
-}
+const isChapterKey = (key) => /^chapter\d+$/i.test(key);
 function getChapterOf(code) {
     const key = cachedSeasons?.[code]?.chapter;
     if (!key) return null;
-    return { key, name: getChapterName(key) };
+    return { key, name: cachedChapters?.[key]?.name ?? key };
 }
 function getChapterShort(key) {
     const num = key.match(/^chapter(\d+)$/i)?.[1];
-    return num ? `C${num}` : `${getChapterName(key)} `;
+    return num ? `C${num}` : `${cachedChapters?.[key]?.name ?? key} `;
 }
 function getChapterNumbers() {
     return Object.keys(cachedChapters || {})
@@ -185,7 +181,7 @@ async function initData() {
         let added = false;
         for (const code of Object.keys(data)) {
             if (!window.stats[code]) {
-                window.stats[code] = { rating: "N/A", levels: "0", wins: "0", locked: false };
+                window.stats[code] = { rating: "N/A", levels: "1", wins: "0", locked: false };
                 added = true;
             }
         }

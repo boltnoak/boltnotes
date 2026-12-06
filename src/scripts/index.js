@@ -131,6 +131,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 ////////////////
 /// FORTNITE ///
 ////////////////
+const isChapterKey = (key) => /^chapter\d+$/i.test(key);
+function getChapterOf(code) {
+    const key = cachedSeasons?.[code]?.chapter;
+    if (!key) return null;
+    return { key, name: cachedChapters?.[key]?.name ?? key };
+}
+function getChapterShort(key) {
+    const num = key.match(/^chapter(\d+)$/i)?.[1];
+    return num ? `C${num}` : `${cachedChapters?.[key]?.name ?? key} `;
+}
+function getChapterNumbers() {
+    return Object.keys(cachedChapters || {})
+        .filter(isChapterKey)
+        .map(key => parseInt(key.replace(/\D/g, ''), 10))
+        .sort((a, b) => a - b);
+}
+
 function flattenSeasons(raw) {
     const flat = {};
     for (const [chapterKey, chapter] of Object.entries(raw)) {
@@ -175,12 +192,24 @@ async function initFeaturedFortnite() {
 
     await ensureSeasonPackage(code);
 
+    const chapter = getChapterOf(code);
+    const chapterLabel = getChapterShort(chapter.key);
+
     const seasonLabel = window._t?.['fn-season'];
     const seasonLetter = seasonLabel ? seasonLabel.trim().charAt(0).toUpperCase() : 'T';
-    const match = /^c(\d+)s(\d+)$/i.exec(code);
-    const prefix = match ? `C${match[1]}${seasonLetter}${match[2]} |` : '';
+    const isMiniSeason = /ms\d+$/i.test(code);
+    const match = isMiniSeason ? null : code.toUpperCase().match(/S(\d+)$/);
+    let prefix = '';
+    if (match) {
+        prefix = `${chapterLabel} | ${seasonLabel} ${match[1]}`;
+        if (season.name) prefix = `${chapterLabel}${seasonLetter}${match[1]} | ${season.name}`;
+    } else if (isMiniSeason) {
+        prefix = `${season.name}`;
+    } else {
+        prefix = `${seasonLabel} ${season.name}`;
+    }
 
-    document.getElementById('recent-season-name').textContent = `${prefix} ${season.name}`.trim();
+    document.getElementById('recent-season-name').textContent = prefix.trim();
     document.querySelector('.recent-season').dataset.season = code;
 
     await fillValues();
@@ -228,7 +257,7 @@ async function fillValues() {
     const winAdd = document.querySelector('.statusWin-add');
     const winMinus = document.querySelector('.statusWin-minus');
 
-    levels.textContent = season.levels || "0";
+    levels.textContent = season.levels || "1";
     wins.textContent = season.wins || "0";
     
     const percent = Math.max(0, Math.min((season.levels / 200) * 100, 100));
