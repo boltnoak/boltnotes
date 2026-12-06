@@ -139,6 +139,7 @@ function createWindow() {
 const ROOT_FOLDERS = ['Notes', 'Fortnite', 'Games'];
 const ROOT_MAP = Object.fromEntries(ROOT_FOLDERS.map(f => [f.toLowerCase(), f]));
 
+const isAutostart = process.argv.includes('--autostart');
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock && app.isPackaged) {
     app.quit();
@@ -148,7 +149,7 @@ if (!gotTheLock && app.isPackaged) {
         if (!win) return;
         if (win.isMinimized()) win.restore();
 
-        if (configs.start_hidden) {
+        if (isAutostart && configs.start_hidden) {
             win.hide();
         } else {
             win.show();
@@ -206,7 +207,7 @@ if (!gotTheLock && app.isPackaged) {
         startFolders();
         makeTray();
 
-        if (!configs.start_hidden) {
+        if (!isAutostart && !configs.start_hidden) {
             createWindow();
         }
         manageStartup(configs.open_on_startup);
@@ -381,7 +382,7 @@ function manageStartup(openOSstart) {
 
             let execLine, iconLine;
             if (isFlatpak) {
-                execLine = `flatpak run ${appId}`;
+                execLine = `flatpak run ${appId} --autostart`;
                 iconLine = appId;
             } else {
                 const execPath = process.env.APPIMAGE || app.getPath('exe');
