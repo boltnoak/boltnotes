@@ -39,13 +39,13 @@
 
     <div class="shell-page">
         <header>
-            <a class="sidebar-btn button" data-page="games" data-nav="pages/games.html">
+            <a class="sidebar-btn" data-page="games" data-nav="pages/games.html">
                 <i class="fa-solid fa-gamepad"></i>
             </a>
-            <a class="sidebar-btn button" data-page="notes" data-nav="pages/notes.html">
+            <a class="sidebar-btn" data-page="notes" data-nav="pages/notes.html">
                 <i class="fa-solid fa-note-sticky"></i>
             </a>
-            <a id="nav-fortnite-main" class="sidebar-btn button" data-page="fortnite" data-nav="pages/fortnite.html">
+            <a id="nav-fortnite-main" class="sidebar-btn" data-page="fortnite" data-nav="pages/fortnite.html">
                 <div class="sidebar-fortnite-icon"></div>
             </a>
 
@@ -53,30 +53,17 @@
                 <a id="update-btn" data-i18n-tooltip="update" class="sidebar-btn button-color">
                     <i class="fa-solid fa-circle-up"></i>
                 </a>
-                <a class="sidebar-btn button active" data-page="index" data-nav="pages/index.html">
+                <a class="sidebar-btn active" data-page="index" data-nav="pages/index.html">
                     <i class="fa-solid fa-house"></i>
                 </a>
-                <a class="sidebar-btn button" data-page="config" data-nav="pages/config.html">
-                    <i id="config" class="fa-solid fa-sliders"></i>
+                <a class="sidebar-btn" data-page="config" data-nav="pages/config.html">
+                    <i id="config" class="fa-solid fa-gear"></i>
                 </a>
             </div>
         </header>
 
         <div class="sidebar-space"></div>
-        <iframe id="content" src="pages/index.html" frameborder="0"></iframe>
-    </div>
-
-    <div class="download-status-div">
-        <div class="download-status">
-            <p class="download-status-text"><span data-i18n="downloading">Baixando</span>...</p>
-            <p class="download-status-name"></p>
-            <div class="download-status-progress-div">
-                <p class="download-status-percentage">0%</p>
-                <div class="download-status-progress-bar">
-                    <div class="download-status-progress-bar-fill"></div>
-                </div>
-            </div>
-        </div>
+        <iframe id="content" class="content-frame" src="pages/index.html" frameborder="0"></iframe>
     </div>
 
 <script src="scripts/global.js"></script>

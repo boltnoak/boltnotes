@@ -1,22 +1,25 @@
 async function applyTheme() {
-    let styleTag = document.getElementById('theme-style');
-    if (!styleTag) {
-        styleTag = document.createElement('style');
-        styleTag.id = 'theme-style';
-        document.head.appendChild(styleTag);
-    }
-
     try {
-        const config = await getConfig();
-        const currentTheme = config.theme;
-        const frame = document.querySelector('#content html head');
+        const { theme } = await getConfig();
+        const href = `themes/${theme}.css`;
 
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.type = 'text/css';
-        link.href = `themes/${currentTheme}.css`;
-        document.head.appendChild(link);
-        if (frame) frame.appendChild(link);
+        const addLink = (doc) => {
+            if (!doc?.head) return;
+            doc.getElementById('theme-link')?.remove();
+            const link = doc.createElement('link');
+            link.id = 'theme-link';
+            link.rel = 'stylesheet';
+            link.href = href;
+            doc.head.appendChild(link);
+        };
+
+        addLink(document);
+
+        const frame = document.querySelectorAll('.content-frame');
+        frame.forEach(e => {
+            addLink(e.contentDocument);
+            e.addEventListener('load', () => addLink(e.contentDocument));
+        })
     } catch (error) {
         console.error("Failed to load theme: ", error);
     }
