@@ -52,26 +52,26 @@ async function loadJson(filePath) {
 let jsonSaveQueue = Promise.resolve();
 
 function saveJson(filePath, data) {
-  const run = async () => {
-    const res = await safeFetch(docUrl(filePath), {
-      method: 'PUT',
-      body: JSON.stringify(data, null, 2),
-    });
-    if (!res.ok) throw new Error(`Falha ao salvar ${filePath} (HTTP ${res.status})`);
-    if (window.parent !== window) window.parent.postMessage({ type: 'data-saved', file: filePath }, '*');
-    return true;
-  };
-  const result = jsonSaveQueue.then(run);
-  jsonSaveQueue = result.catch(() => {});
-  return result;
+    const run = async () => {
+        const res = await safeFetch(docUrl(filePath), {
+            method: 'PUT',
+            body: JSON.stringify(data, null, 2),
+        });
+        if (!res.ok) throw new Error(`Falha ao salvar ${filePath} (HTTP ${res.status})`);
+        if (window.parent !== window) window.parent.postMessage({ type: 'data-saved', file: filePath }, '*');
+        return true;
+    };
+    const result = jsonSaveQueue.then(run);
+    jsonSaveQueue = result.catch(() => {});
+    return result;
 }
 
 const IMG_EXTS = ['.jpg', '.png'];
 const EXT_BY_MIME = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/gif': '.gif',
+    'image/jpeg': '.jpg',
+    'image/png': '.png',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
 };
 const PLACEHOLDER = 'assets/placeholder.png';
 
@@ -83,64 +83,64 @@ async function fileExists(url) {
   return res.ok;
 }
 
-const findExistingCache = {}; // variável simples, não é função
+const findExistingCache = {};
 
 async function findExisting(folder, baseName) {
-  const key = folder + '/' + baseName;
-  if (key in findExistingCache) return findExistingCache[key];
+    const key = folder + '/' + baseName;
+    if (key in findExistingCache) return findExistingCache[key];
 
-  let result = null;
-  for (const ext of IMG_EXTS) {
-    const url = gameImgUrl(folder, baseName + ext);
-    if (await fileExists(url)) { result = url; break; }
-  }
+    let result = null;
+    for (const ext of IMG_EXTS) {
+        const url = gameImgUrl(folder, baseName + ext);
+        if (await fileExists(url)) { result = url; break; }
+    }
 
-  findExistingCache[key] = result;
-  return result;
+    findExistingCache[key] = result;
+    return result;
 }
 
 async function downloadImage(url, folder, baseName, fallbackExt = '.jpg') {
-  const existing = await findExisting(folder, baseName);
-  if (existing) return existing;
+    const existing = await findExisting(folder, baseName);
+    if (existing) return existing;
 
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) return null;
 
-    const type = (res.headers.get('content-type') || '').split(';')[0].trim();
-    const ext = EXT_BY_MIME[type] || fallbackExt;
-    const blob = await res.blob();
+        const type = (res.headers.get('content-type') || '').split(';')[0].trim();
+        const ext = EXT_BY_MIME[type] || fallbackExt;
+        const blob = await res.blob();
 
-    const target = gameImgUrl(folder, baseName + ext);
-    const put = await safeFetch(target, { method: 'PUT', body: blob });
-    return put.ok ? target : null;
-  } catch {
-    return null;
-  }
+        const target = gameImgUrl(folder, baseName + ext);
+        const put = await safeFetch(target, { method: 'PUT', body: blob });
+        return put.ok ? target : null;
+    } catch {
+        return null;
+    }
 }
 
 async function resolveImage({ folder, custom, fallbackUrls = [], baseName, defaultExt }) {
-  if (custom) {
-    if (/^https?:\/\//i.test(custom)) {
-      const dl = await downloadImage(custom, folder, baseName, defaultExt);
-      if (dl) return dl;
-    } else {
-      const f = cleanFile(custom);
-      if (f.includes('.')) {
-        const url = gameImgUrl(folder, f);
-        if (await fileExists(url)) return url;
-      } else {
-        const found = await findExisting(folder, f);
-        if (found) return found;
-      }
+    if (custom) {
+        if (/^https?:\/\//i.test(custom)) {
+            const dl = await downloadImage(custom, folder, baseName, defaultExt);
+            if (dl) return dl;
+        } else {
+            const f = cleanFile(custom);
+            if (f.includes('.')) {
+                const url = gameImgUrl(folder, f);
+                if (await fileExists(url)) return url;
+            } else {
+                const found = await findExisting(folder, f);
+                if (found) return found;
+            }
+        }
     }
-  }
 
-  for (const url of fallbackUrls) {
-    const dl = await downloadImage(url, folder, baseName, defaultExt);
-    if (dl) return dl;
-  }
-  return null;
+    for (const url of fallbackUrls) {
+        const dl = await downloadImage(url, folder, baseName, defaultExt);
+        if (dl) return dl;
+    }
+    return null;
 }
 
 const steamCache = new Map();
@@ -167,24 +167,24 @@ async function detailScore(url) {
 }
 
 async function getSteamAssets(appid) {
-  if (!appid) return null;
-  if (steamCache.has(appid)) return steamCache.get(appid);
+    if (!appid) return null;
+    if (steamCache.has(appid)) return steamCache.get(appid);
 
-  const promise = fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&filters=basic,background`)
-    .then(res => res.json())
-    .then(data => data[appid]?.success ? data[appid].data : null)
-    .catch(() => null);
+    const promise = fetch(`https://store.steampowered.com/api/appdetails?appids=${appid}&filters=basic,background`)
+        .then(res => res.json())
+        .then(data => data[appid]?.success ? data[appid].data : null)
+        .catch(() => null);
 
-  steamCache.set(appid, promise);
-  return promise;
+    steamCache.set(appid, promise);
+    return promise;
 }
 async function pickBg(bgUrl) {
-  if (!bgUrl || bgUrl.includes('generated')) return null;
-  try {
-    return (await detailScore(bgUrl)) < 6 ? null : bgUrl;
-  } catch {
-    return bgUrl;
-  }
+    if (!bgUrl || bgUrl.includes('generated')) return null;
+    try {
+        return (await detailScore(bgUrl)) < 6 ? null : bgUrl;
+    } catch {
+        return bgUrl;
+    }
 }
 
 let jsonQueue = Promise.resolve();
@@ -294,11 +294,11 @@ async function addGame(newGameData, doHasCampaign, doHasAchievements, achieTotal
 
     const statusList = asList(await loadJson('Games/campaigns.json'));
     statusList.push({
-      name: newGameData.name,
-      status: 'ajogar',
-      rating: 'null',
-      completeDate: '',
-      hasCampaign: doHasCampaign,
+        name: newGameData.name,
+        status: 'ajogar',
+        rating: 'null',
+        completeDate: '',
+        hasCampaign: doHasCampaign,
     });
     await saveJson('Games/campaigns.json', statusList);
 

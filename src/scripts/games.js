@@ -72,12 +72,25 @@ function enableWheelScroll(selector) {
         }, { passive: false });
     }
 
-    requestAnimationFrame(() => {
-        if (!panel.offsetParent) return;
+    const restore = () => {
+        if (!panel.offsetParent) return false;
         const savedId = localStorage.getItem(storageKey);
         const target = savedId && panel.querySelector(`.game[data-id="${CSS.escape(savedId)}"]`);
         panel.scrollTo({ top: target ? posOf(target) : 0, behavior: 'instant' });
-    });
+        return true;
+    }
+
+    requestAnimationFrame(restore);
+
+    if (!panel._visObserver) {
+        let lastH = panel.clientHeight;
+        panel._visObserver = new ResizeObserver(() => {
+            const h = panel.clientHeight;
+            if (lastH === 0 && h > 0) restore();
+            lastH = h;
+        });
+        panel._visObserver.observe(panel);
+    }
 }
 
 function parseBRDate(dateStr) {

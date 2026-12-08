@@ -12,21 +12,20 @@ html, body {
 }
 
 #menu {
-    height: 2.5rem;flex: none;
-    width: 100%;
     display: flex;
-    z-index: 100;
     justify-content: space-between;
     align-items: center;
-    user-select: none;
-    -webkit-app-region: drag;
+    height: 2.5rem;
+    width: 100vw;
     background-color: var(--tab);
     overflow: hidden;
+    user-select: none;
+    -webkit-app-region: drag;
 }
 #menuTitle {
     font-size: 1.2rem;
     font-weight: 950;
-    margin: 0 0 0 1vw;
+    padding: 0 0 0 1vw;
 }
 .menuButtons {
     display: flex;
@@ -88,19 +87,18 @@ header, .sidebar-space {
     left: 0;
     right: 0;
     position: absolute;
-    padding: .55rem .55rem .55rem .55rem;
+    padding: .55rem .55rem .725rem .55rem;
     z-index: 99;
     display: flex;
     flex-direction: column;
     align-items: start;
     justify-content: start;
     display: flex;
-    gap: 1.25vh;
+    gap: 1.35vh;
     height: 98%;
     text-align: center;
     background-color: var(--tab);
     transition: width .1s ease;
-    /* box-shadow: 0 0 1vw rgba(0, 0, 0, .1); */
 }
 .sidebar-space {
     position: relative;
@@ -110,7 +108,7 @@ header, .sidebar-space {
     display: flex;
     flex-direction: column;
     justify-content: end;
-    gap: 1.25vh;
+    gap: 1.35vh;
     height: fit-content;
     width: 100%;
     flex: 1;
@@ -124,15 +122,22 @@ header, .sidebar-space {
     margin: 0;
     text-decoration: none;
     color: var(--text);
+    background-color: var(--btn);
     gap: .45rem;
     font-weight: 700;
     font-size: 2.7vh;
-    padding: 1.5vh .7vw;
-    border-radius: .5rem;
+    padding: 1.75vh .7vw;
+    border-radius: 1.25rem;
     width: 100%;
     height: fit-content;
     cursor: pointer;
     box-sizing: border-box;
+}
+.sidebar-btn.active {
+    background-color: var(--text-light-gray);
+}
+.sidebar-btn.active i {
+    color: var(--tab);
 }
 .sidebar-btn[data-tooltip]::after {
     transform: translate(-29%, -210%);
@@ -146,7 +151,7 @@ header, .sidebar-space {
     transition: color .3s ease;
 }
 .sidebar-btn.active .sidebar-fortnite-icon {
-    background-color: var(--bg);
+    background-color: var(--tab);
 }
 .sidebar-fortnite-icon {
     height: 1.5rem;

@@ -123,6 +123,7 @@ body {
     gap: 1vh;
     margin: 0;
     height: 35vh;
+    min-height: 0;
 }
 #playingNowSection-title {
     display: flex;
@@ -217,12 +218,15 @@ body {
     flex-direction: column;
     margin: 0;
     user-select: none;
-    height: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 1;
     width: 100%;
     overflow-x: clip;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
+    scroll-padding: .5vh .285vw;
     padding: .5vh .285vw;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
@@ -234,12 +238,13 @@ body {
     overflow: hidden;
     box-sizing: border-box;
     height: 100%;
+    min-height: 0;
     gap: 0;
     display: flex;
     flex-direction: column;
     flex: none;
     transform-origin: center;
-    padding: .455vh .9vh .9vh .9vh;
+    padding: .25vh .9vh .9vh .9vh;
     transition: scale .1s ease-in-out, background .1s linear;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -265,6 +270,7 @@ body {
 .gamepanel-no-games {
     color: var(--text-dark-gray);
     font-family: 'Montserrat';
+    filter: brightness(2.5);
     font-weight: 650;
     font-size: 2.75vh;
     margin: 0;
@@ -965,7 +971,7 @@ body {
 .game.jogando .game-cover {
     /* display: none; */
     height: 20vh;
-    margin: .675vh .5vw 0 .5vw;
+    margin: .455vh .5vw 0 .5vw;
 }
 .status.platinando {
     flex: 1;
