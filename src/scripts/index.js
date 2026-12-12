@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
 document.querySelectorAll('.page[href]').forEach(a => {
     a.addEventListener('click', e => {
         e.preventDefault();
-        window.parent.navigateShell(a.href);
+        window.parent.navigateShell(a.getAttribute('href'));
     });
 });
 
@@ -78,8 +78,16 @@ function changeFeatured(el) {
     const options = document.querySelectorAll('.featured-option');
 
     featuredPanels.forEach(el => {
+        const singleFeaturedName = document.querySelector('#featured-title span');
+        const singleFeaturedIcon = document.querySelector('#featured-title i');
+        const optionName = document.querySelector(`.featured-option[data-value="${code}"] span`);
+        const optionIcon = document.querySelector(`.featured-option[data-value="${code}"] i`);
+
         const isActive = el.dataset.value === code;
         el.style.display = isActive ? 'flex' : 'none';
+
+        singleFeaturedName.textContent = optionName.textContent;
+        singleFeaturedIcon.className = optionIcon.className;
     })
     options.forEach(el => {
         const isActive = el.dataset.value === code;
@@ -195,6 +203,7 @@ async function initFeaturedFortnite() {
     const chapter = getChapterOf(code);
     const chapterLabel = getChapterShort(chapter.key);
 
+    await applyLocale();
     const seasonLabel = window._t?.['fn-season'];
     const seasonLetter = seasonLabel ? seasonLabel.trim().charAt(0).toUpperCase() : 'T';
     const isMiniSeason = /ms\d+$/i.test(code);
@@ -217,6 +226,12 @@ async function initFeaturedFortnite() {
     status.forEach((e) => e.classList.add('ready'));
     document.getElementById('recentSeason-image').src = `documents://Fortnite/Assets/${code}.webp`;
 }
+
+window.reloadFortnite = async () => {
+    cachedChapters = null;
+    cachedSeasons = null;
+    await initFeaturedFortnite();
+};
 
 async function updateStatsJSON(status, mode, el) {
     if (!statsReady) return;

@@ -25,30 +25,40 @@
 i, p {
     color: var(--text);
 }
-/* #loading-screen {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--bg);
-    display: flex;
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 98;
-    opacity: 1;
-    transition: opacity 0.4s ease-in-out, visibility 0.4s;
-    border-radius: inherit;
-    overflow: hidden;
-}
-#loading-screen.hidden {
-    visibility: hidden;
-} */
 p {
     margin: 0;
 }
+img {
+    -webkit-app-region: no-drag;
+}
+.text {
+    font-size: 2.5vh !important;
+}
+.label {
+    font-size: 3vh !important;
+    font-weight: 725 !important;
+}
+.label-m {
+    font-size: 3.8vh !important;
+    font-weight: 775 !important;
+}
+.label-b {
+    font-size: 4vh !important;
+    font-weight: 650 !important;
+}
+.title {
+    font-size: 4.5vh !important;
+    font-weight: 800 !important;
+}
+.title-m {
+    font-size: 5vh !important;
+    font-weight: 900 !important;
+}
+.title-b {
+    font-size: 5.5vh !important;
+    font-weight: 800 !important;
+}
+
 .spinner {
     border: 1.75vh solid var(--btn-color);
     width: 11vh;

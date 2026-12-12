@@ -13,7 +13,7 @@
     <template id="season-template">
         <div class="fn-season" data-code="">
             <div class="season-title-div">
-                <p class="season-title"></p>
+                <p class="title-m season-title"></p>
                 <p class="sep-bar"></p>
             </div>
             <div class="button season-div">
@@ -57,11 +57,12 @@
         <div class="season-popup">
             <div class="season-popup-top-bar">
                 <p class="season-popup-close" data-i18n="back"></p>
-                <p class="button season-popup-lock" onclick="lockSeasonToggle()">Bloquear edição</p>
+                <p class="button season-popup-lock" data-i18n="lock" onclick="lockSeasonToggle()">Bloquear edição</p>
             </div>
             <img class="season-popup-banner" src="documents://Fortnite/Assets/is1.webp">
             <div class="season-popup-info-div">
-                <p class="season-popup-name">C2T3 | Na Onda</p>
+                <p class="season-popup-close" id="season-popup-close-down" data-i18n="back"></p>
+                <p class="title-b season-popup-name">C2T3 | Na Onda</p>
                 <div class="season-popup-info">
                     <div class="season-popup-status season-popup-rating-div">
                         <span class="season-popup-rating">9.5</span>
@@ -107,23 +108,23 @@
             </div>
             <div class="season-popup-review-map-character">
                 <div class="season-popup-review">
-                    <p class="review-topic" data-i18n="gameplay">GAMEPLAY</p>
+                    <p class="label review-topic" data-i18n="gameplay">GAMEPLAY</p>
                     <div class="review-topic-div">
                         <p class="review-topictext" data-field="gameplay" data-i18n-placeholder="blank" contenteditable="plaintext-only"></p>
                     </div>
-                    <p class="review-topic" data-i18n="loot-pool">LOOT POOL</p>
+                    <p class="label review-topic" data-i18n="loot-pool">LOOT POOL</p>
                     <div class="review-topic-div">
                         <p class="review-topictext" data-field="loot" data-i18n-placeholder="blank" contenteditable="plaintext-only"></p>
                     </div>
-                    <p class="review-topic" data-i18n="map">MAPA</p>
+                    <p class="label review-topic" data-i18n="map">MAPA</p>
                     <div class="review-topic-div">
                         <p class="review-topictext" data-field="mapa" data-i18n-placeholder="blank" contenteditable="plaintext-only"></p>
                     </div>
-                    <p class="review-topic" data-i18n="story">HISTÓRIA</p>
+                    <p class="label review-topic" data-i18n="story">HISTÓRIA</p>
                     <div class="review-topic-div">
                         <p class="review-topictext" data-field="story" data-i18n-placeholder="blank" contenteditable="plaintext-only"></p>
                     </div>
-                    <p class="review-topic" data-i18n="battle-pass">PASSE DE BATALHA</p>
+                    <p class="label review-topic" data-i18n="battle-pass">PASSE DE BATALHA</p>
                     <div class="review-topic-div">
                         <p class="review-topictext" data-field="passe" data-i18n-placeholder="blank" contenteditable="plaintext-only"></p>
                     </div>

@@ -3,7 +3,7 @@
 body {
     display: flex;
     flex-direction: row;
-    gap: .6vw;
+    gap: .75vw;
 }
 .game-note[contenteditable]:empty::before {
     content: attr(placeholder);
@@ -17,7 +17,7 @@ body {
     flex-direction: column;
     width: 72%;
     margin: 1.55vh .65vw 0 0;
-    gap: 1vh;
+    gap: 1.35vh;
     justify-content: start;
 }
 .sidebar {
@@ -26,7 +26,7 @@ body {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.15vh;
     height: 100%;
     background-image: linear-gradient(to right, transparent 0%, var(--tab) 80%);
     border-right: solid .4vw var(--tab-active);
@@ -58,7 +58,7 @@ body {
     justify-content: space-between;
     align-items: center;
     margin: 0 .5vw 1.5vh .5vw;
-    margin: 0 .5vw 1vh .5vw;
+    margin: 0 .35vw .45vh .35vw;
     padding: 0;
     gap: 1vw;
 }
@@ -120,7 +120,7 @@ body {
 .playingNowSection {
     display: flex;
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.15vh;
     margin: 0;
     height: 35vh;
     min-height: 0;
@@ -154,7 +154,7 @@ body {
 .toPlaySection {
     display: flex;
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.15vh;
     height: 53vh;
 }
 #toSection-title {
@@ -182,7 +182,7 @@ body {
     display: flex;
     display: none;
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.15vh;
     height: 53vh;
 }
 #toPlatinarSection-title {
@@ -226,8 +226,9 @@ body {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
-    scroll-padding: .5vh .285vw;
+    /* scroll-padding: .5vh .285vw; */
     padding: .5vh .285vw;
+    padding: 0;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
     position: relative;
@@ -334,6 +335,7 @@ body {
     width: 100%;
     overflow: hidden;
     padding: .5vh .285vw;
+    padding: 0;
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
     position: relative;
@@ -497,6 +499,7 @@ body {
 }
 #view-campaigns {
     padding: .75vh .8vw;
+    padding: 0 !important;
     margin: 0;
     gap: .8vw;
     z-index: 1;
@@ -547,11 +550,8 @@ body {
 /* Visualisação em lista */
 #view-campaigns.list {
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.25vh;
     color: var(--text);
-    /* padding-right: 0; */
-    /* margin-right: 1vw; */
-    /* margin: 0; */
     padding: 0;
     align-items: center;
 }
@@ -570,7 +570,7 @@ body {
     align-items: center;
     flex-direction: row;
     height: max-content;
-    width: 97%;
+    width: 100%;
     padding: 1.25vh .8vw;
     text-align: start;
     background-image: linear-gradient(to bottom, var(--btn), var(--tab-hover));
@@ -621,7 +621,7 @@ body {
     color: var(--text);
 }
 #view-campaigns.list .rating {
-    width: 6.8vw;
+    width: 7.5vw;
 }
 #view-campaigns.list .status-text {
     font-weight: 550;
@@ -656,7 +656,8 @@ body {
     display: flex;
     flex-direction: column;
     gap: .8vh;
-    /* padding: 1vh; */
+    padding: 1vh;
+    box-sizing: border-box;
     background-image: linear-gradient(to top, var(--btn), var(--tab), var(--btn));
 }
 @keyframes fadeInUpB {
@@ -672,7 +673,7 @@ body {
     transform: translateY(0);
 }
 .game:hover {
-    scale: 1.025;
+    scale: .985;
     z-index: 20;
     background-color: var(--tab-active);
     cursor: pointer;
@@ -681,7 +682,7 @@ body {
 .game-cover {
     height: 11vh;
     object-fit: cover;
-    margin: 1vh .5vw 0 .5vw;
+    /* margin: 1vh .5vw 0 .5vw; */
     /* width: 100%; */
     /* border-radius: 1.3vh; */
     pointer-events: none;
@@ -693,7 +694,7 @@ body {
     padding: 0;
     justify-content: space-between;
     flex: 1;
-    margin: 0 .5vw 1vh .5vw;
+    /* margin: 0 .5vw 1vh .5vw; */
 }
 .game-title {
     font-size: 2.5vh;
@@ -911,7 +912,7 @@ body {
 }
 .game.aplatinar .game-info {
     gap: .65vh;
-    margin: 0 .5vw 1.25vh .5vw;
+    /* margin: 0 .5vw 1.25vh .5vw; */
 }
 .status-text-title {
     margin: 0 .4vw 0 0;
@@ -1069,6 +1070,7 @@ body {
     text-wrap: nowrap;
     font-weight: 700;
     border-radius: 1.25vh;
+    gap: .5vw;
     font-size: 2.5vh;
     color: var(--text);
     cursor: pointer;
@@ -1080,6 +1082,16 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+.addGameOpen::before {
+    content: "\2b";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 900;
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    color: var(--text);
+    font-size: 2.5vh;
 }
 #addGame-popup {
     position: absolute;
@@ -1258,10 +1270,8 @@ body {
 
 #view-achievements.list {
     flex-direction: column;
-    gap: 1vh;
+    gap: 1.25vh;
     color: var(--text);
-    /* padding-right: 0; */
-    /* margin-right: 1vw; */
     padding: 0;
     align-items: center;
 }
@@ -1280,7 +1290,7 @@ body {
     align-items: center;
     flex-direction: row;
     height: max-content;
-    width: 97%;
+    width: 100%;
     padding: 1.25vh .8vw;
     text-align: start;
     background-image: linear-gradient(to bottom, var(--btn), var(--tab-hover));
@@ -1327,7 +1337,7 @@ body {
 
 
 #view-achievements {
-    padding: .75vh .35vw;
+    padding: 0 !important;
     margin: 0;
     gap: .8vw;
     z-index: 1;
@@ -2540,9 +2550,7 @@ body.delete-mode-active .game:hover::after {
     border-bottom: .45vh solid var(--btn-color);
     border-top: none;
 }
-.game.jogando {
-    gap: 0;
-}
+
 .game.jogando .game-info {
     background-color: transparent;
     color: var(--text);
@@ -2577,7 +2585,7 @@ body.delete-mode-active .game:hover::after {
     flex-direction: column;
     flex: none;
     transform-origin: center;
-    padding: .455vh .9vh .9vh .9vh;
+    padding: .25vh .9vh .9vh .9vh;
     transition: scale .1s ease-in-out, background .1s linear;
     scroll-snap-align: start;
     scroll-snap-stop: always;
@@ -2618,9 +2626,9 @@ body.delete-mode-active .game:hover::after {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10vw, 1fr));
     grid-auto-rows: 22.25vh;
-    padding: .5vh .25vw;
+    /* padding: .5vh .25vw; */
     width: 100%;
-    height: 45vh;
+    height: 100%;
     gap: 1.5vh .75vw;
     flex: 1;
     overflow: hidden;
@@ -2635,9 +2643,9 @@ body.delete-mode-active .game:hover::after {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(10vw, 1fr));
     grid-auto-rows: 17.75vh;
-    padding: .5vh .25vw;
+    /* padding: .5vh .25vw; */
     width: 100%;
-    height: 45vh;
+    height: 100%;
     gap: 1.5vh .75vw;
     flex: 1;
     overflow: hidden;

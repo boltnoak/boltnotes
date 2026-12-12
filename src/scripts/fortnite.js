@@ -267,6 +267,7 @@ async function renderChapter(seasonsData, chapterKey) {
 
         if (card) card.dataset.code = code;
         if (title) {
+            await applyLocale();
             const seasonLabel = window._t?.['fn-season'];
             const isMiniSeason = /ms\d+$/i.test(code);
             const match = isMiniSeason ? null : code.match(/(\d+)$/)?.[0];
@@ -472,6 +473,17 @@ async function toggleChapterGrid() {
     document.querySelectorAll('.chapter-list-chapter').forEach(e => e.classList.remove('active'));
     chaptersGridBtn.classList.add('active');
 }
+
+window.reloadFortnite = async () => {
+    cachedChapters = null;
+    cachedSeasons = null;
+
+    document.querySelectorAll('.chapter-list-chapter[data-chapter]').forEach(el => el.remove());
+    await Promise.all([loadChaptersGrid(), loadChapters()]);
+
+    if (currentChapter) await renderChapter(await loadCloudSeasonInfo(), currentChapter);
+};
+
 async function loadChaptersGrid() {
     await loadCloudChapters();
     const chapters = Object.entries(cachedChapters);
@@ -482,7 +494,7 @@ async function loadChaptersGrid() {
             <div class="chapter-image-div">
                 <img class="chapter-image" src="documents://Fortnite/Assets/${key}-cover.webp">
             </div>
-            <p class="title">${chapter.name}</p>
+            <p class="label">${chapter.name}</p>
         </a>`).join('');
     await bindSidebarEvents();
     applyLocale();
@@ -674,16 +686,18 @@ document.querySelectorAll('.rating-option').forEach((e) => {
         await changeRating(e.dataset.value);
     })
 });
-document.querySelector('.season-popup-close')?.addEventListener('click', (e) => {
-    const seasonPopupDiv = document.querySelector('.season-popup-div');
-    if (e.target === document.querySelector('.season-popup-close')) {
-        seasonPopupDiv.classList.add('is-closing');
-        
-        seasonPopupDiv.addEventListener('animationend', () => {
-            seasonPopupDiv.style.display = 'none';
-            seasonPopupDiv.classList.remove('is-closing');
-        }, { once: true });
-    }
+document.querySelectorAll('.season-popup-close').forEach(el => {
+    el.addEventListener('click', (e) => {
+        const seasonPopupDiv = document.querySelector('.season-popup-div');
+        if (el.classList.contains('season-popup-close')) {
+            seasonPopupDiv.classList.add('is-closing');
+            
+            seasonPopupDiv.addEventListener('animationend', () => {
+                seasonPopupDiv.style.display = 'none';
+                seasonPopupDiv.classList.remove('is-closing');
+            }, { once: true });
+        }
+    })
 });
 
 document.querySelector('.season-popup-review-map-character')?.addEventListener('input', () => {

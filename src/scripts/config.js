@@ -7,6 +7,34 @@ function toggleConfig(el) {
 
     updateConfig(option, isActive);
 }
+function hideShowPage(el, page) {
+    const isActive = el.classList.contains('active');
+    const home = window.parent.document.querySelector('iframe[src="pages/index.html"]');
+    home.contentDocument.getElementById(page).style.display = isActive ? 'flex' : 'none';
+}
+async function updateFeturedChanger(e) {
+    const isActive = e.classList.contains('active');
+    const home = window.parent.document.querySelector('iframe[src="pages/index.html"]');
+
+    home.contentDocument.querySelector('.featured-change-div').style.display = isActive ? 'flex' : 'none';
+    home.contentDocument.getElementById('featured-title').style.display = isActive ? 'none' : 'flex';
+    home.contentDocument.querySelector('.featured-change').style.display = isActive ? 'flex' : 'none';
+
+    const config = await getConfig();
+    home.contentDocument.querySelector(`.featured-option[data-value="${config.featured}"]`).onclick();
+}
+async function applyFeatured(e) {
+    const featured = e.dataset.value;
+    const home = window.parent.document.querySelector('iframe[src="pages/index.html"]');
+    const option = home.contentDocument.querySelector(`.featured-option[data-value="${featured}"]`);
+    const div = home.contentDocument.querySelector('.page-infos');
+
+    if (option) {
+        div.style.display = 'flex';
+        home.contentWindow.changeFeatured(option);
+    }
+    if (featured === 'none') div.style.display = 'none';
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
     const config = await getConfig();

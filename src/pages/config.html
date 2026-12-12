@@ -30,9 +30,9 @@
                 <div class="config-section">
                     <p class="config-section-title" data-i18n="featured">Destaque</p>
                     <div class="featured-selector-div">
-                        <a class="button" data-value="none" data-i18n="featured-none">Nada</a>
-                        <a class="button" data-value="playing_now" data-i18n="playing-now">Jogando no momento</a>
-                        <a class="button" data-value="fn_fast_edit" data-i18n="fn-fast-edit">Fortnite BR — Edição rápida</a>
+                        <a class="button" data-value="none" data-i18n="featured-none" onclick="applyFeatured(this)">Nada</a>
+                        <a class="button" data-value="playing_now" data-i18n="playing-now" onclick="applyFeatured(this)">Jogando no momento</a>
+                        <a class="button" data-value="fn_fast_edit" data-i18n="fn-fast-edit" onclick="applyFeatured(this)">Fortnite BR — Edição rápida</a>
                     </div>
                 </div>
                 <div class="config-section">
@@ -78,27 +78,27 @@
                     <p class="config-section-title" data-i18n="show-hide-pages">Mostrar/ocultar páginas</p>
                     <div class="config-item">
                         <p><span data-i18n="backlogof">Backlog de</span> <span data-i18n="ofgames">Jogos</span></p>
-                        <a class="toggle" data-code="backlog_on_home" onclick="toggleConfig(this)"></a>
+                        <a class="toggle" data-code="backlog_on_home" onclick="toggleConfig(this); hideShowPage(this, 'games')"></a>
                     </div>
                     <div class="config-item">
                         <p data-i18n="notes">Notas</p>
-                        <a class="toggle" data-code="notes_on_home" onclick="toggleConfig(this)"></a>
+                        <a class="toggle" data-code="notes_on_home" onclick="toggleConfig(this); hideShowPage(this, 'notes')"></a>
                     </div>
                     <div class="config-item">
                         <p>Fortnite</p>
-                        <a class="toggle" data-code="fortnite_on_home" onclick="toggleConfig(this)"></a>
+                        <a class="toggle" data-code="fortnite_on_home" onclick="toggleConfig(this); hideShowPage(this, 'fortnite')"></a>
                     </div>
                 </div>
                 <div class="config-section">
                     <p class="config-section-title" data-i18n="featured">Destaque</p>
                     <div class="featured-selector-div">
-                        <a class="button" data-value="none" data-i18n="featured-none">Nada</a>
-                        <a class="button" data-value="playing_now" data-i18n="playing-now">Jogando no momento</a>
-                        <a class="button" data-value="fn_fast_edit" data-i18n="fn-fast-edit">Fortnite BR — Edição rápida</a>
+                        <a class="button" data-value="none" data-i18n="featured-none" onclick="applyFeatured(this)">Nada</a>
+                        <a class="button" data-value="playing_now" data-i18n="playing-now" onclick="applyFeatured(this)">Jogando no momento</a>
+                        <a class="button" data-value="fn_fast_edit" data-i18n="fn-fast-edit" onclick="applyFeatured(this)">Fortnite BR — Edição rápida</a>
                     </div>
                     <div class="config-item">
                         <p data-i18n="show-featured-changer">Mais de um destaque</p>
-                        <a class="toggle" data-code="show_featured_changer" onclick="toggleConfig(this)"></a>
+                        <a class="toggle" data-code="show_featured_changer" onclick="toggleConfig(this); updateFeturedChanger(this)"></a>
                     </div>
                 </div>
             </div>

@@ -14,7 +14,7 @@
         <a class="page" id="games" href="pages/games.html">
             <div class="page-image">
                 <div class="icon-pattern" data-icons="fa-trophy,fa-gamepad"></div>
-                <div class="text">
+                <div class="text-gamesbacklog">
                     <p class="text-backlog" data-i18n="backlogof">BACKLOG DE</p>
                     <p class="text-games" data-i18n="ofgames">JOGOS</p>
                 </div>
@@ -56,45 +56,47 @@
 
         <div class="featured-panel" data-value="playing_now">
             <div class="playingNow-div">
-                <span data-i18n="playing-now"></span>
+                <span class="label" data-i18n="playing-now"></span>
                 <div class="playingNow-panel"></div>
             </div>
             <div class="toPlay-div">
-                <span data-i18n="ajogar"></span>
+                <span class="label" data-i18n="ajogar"></span>
                 <div class="toPlay-panel"></div>
             </div>
         </div> 
         <div class="featured-panel" data-value="fn_fast_edit">
             <div class="recent-season">
-                <div class="recentSeason-image-div">
-                    <img class="recentSeason-image" id="recentSeason-image">
-                    <p class="fortnite-w">Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic</p>
-                </div>
+                <div class="season-status-divDiv">
+                <p class="label-m" id="recent-season-name"></p>
                 <div class="season-status">
-                    <p id="recent-season-name"></p>
                     <span class="recent-season-name-span" data-i18n="fn-season">Temporada</span>
                     <div class="season-status-div">
                         <p class="status-info">
                             <i class="fa-solid fa-square-caret-up"></i>
-                            <span data-i18n="levels-">Níveis:</span>
+                            <span class="label-b" data-i18n="levels-">Níveis:</span>
                             <i class="statusLevel-minus button fa-solid fa-minus"></i>
-                            <span class="status-level">~</span>
+                            <span class="label-m status-level">~</span>
                             <i class="statusLevel-add button fa-solid fa-plus"></i>
                         </p>
                         <p class="status-info">
                             <i class="fa-solid fa-trophy"></i>
-                            <span data-i18n="wins-">Vitórias:</span>
+                            <span class="label-b" data-i18n="wins-">Vitórias:</span>
                             <i class="statusWin-minus button fa-solid fa-minus"></i>
-                            <span class="status-win">~</span>
+                            <span class="label-m status-win">~</span>
                             <i class="statusWin-add button fa-solid fa-plus"></i>
                         </p>
                     </div>
                     <div class="level-progress">
-                        <p class="level-progress-text">Progresso</p>
+                        <p class="label-m level-progress-text">Progresso</p>
                         <div class="level-progress-bar">
                             <p class="level-progress-bar-fill"></p>
                         </div>
                     </div>
+                </div> 
+                </div>
+                <div class="recentSeason-image-div">
+                    <img class="recentSeason-image" id="recentSeason-image">
+                    <p class="fortnite-w">Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic</p>
                 </div>
             </div>
         </div>
