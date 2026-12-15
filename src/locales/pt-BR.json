@@ -152,5 +152,6 @@
     "lock-edit": "Bloquear edição",
     "locked-edit": "Edição bloqueada",
     "create-backup": "Fazer backup",
-    "restore-backup": "Restaurar backup"
+    "restore-backup": "Restaurar backup",
+    "not-found": "Não Encontrado"
 }

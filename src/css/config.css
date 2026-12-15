@@ -10,7 +10,7 @@ body {
     display: flex;
     align-items: center;
     height: fit-content;
-    gap: 1.25vh;
+    gap: .5vw;
     margin: 0;
     font-family: 'Montserrat';
     color: var(--text);
@@ -18,6 +18,11 @@ body {
     flex-direction: row-reverse;
     font-weight: 500;
     justify-content: start;
+}
+.config-item p {
+    margin: 0;
+    font-size: 2.75vh;
+    font-weight: 525;
 }
 .tabs {
     width: 100%;
@@ -298,6 +303,7 @@ body {
     width: 100%;
     gap: .5vw;
     font-weight: 650;
+    font-size: 2.5vh;
 }
 
 .sidebar-title {
@@ -384,9 +390,6 @@ body {
     width: fit-content;
     user-select: text;
 }
-.config-item p {
-    margin: 0;
-}
 
 .change-lang-btn {
     background-color: var(--btn);
@@ -420,6 +423,7 @@ body {
     align-items: start;
     padding: 1vh .65vw;
     font-weight: 600;
+    font-size: 2.5vh;
     border-radius: 1vh;
     flex-direction: column;
     width: 100%;

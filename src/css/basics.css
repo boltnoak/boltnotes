@@ -599,7 +599,7 @@ footer {
     border-radius: 1vh;
     padding: .75vh .65vw;
     gap: .35vw;
-    font-size: 1.35rem;
+    font-size: 3.18vh;
     color: var(--text);
     font-weight: 700;
     cursor: pointer;

@@ -1282,9 +1282,10 @@ async function openGamePopup(el) {
     if (gameName) gameName.textContent = gamesDB.name;
 
     logo.alt = el.dataset.id;
-    devText.textContent = gamesDB.developer || "Not Found";
-    pubText.textContent = gamesDB.publisher || "Not Found";
-    releaseDateText.textContent = gamesDB.releaseDate || "Not Found";
+    await applyLocale();
+    devText.textContent = gamesDB.developer || window._t['not-found'];
+    pubText.textContent = gamesDB.publisher || window._t['not-found'];
+    releaseDateText.textContent = await formatDate(gamesDB.releaseDate, 'wide') || window._t['not-found'];
 
     if (releaseDateTitle) {
         const observer = new MutationObserver(() => {

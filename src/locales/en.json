@@ -152,5 +152,6 @@
     "lock-edit": "Lock editing",
     "locked-edit": "Editing locked",
     "create-backup": "Create backup",
-    "restore-backup": "Restore backup"
+    "restore-backup": "Restore backup",
+    "not-found": "Not Found"
 }
