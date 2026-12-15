@@ -49,7 +49,8 @@ body {
     display: flex;
     flex-direction: row;
     padding: 2vh 0 1.55vh 0;
-    margin: 0 1.25vw 0 1.25vw;
+    /* margin: 0 1.25vw 0 1.25vw; */
+    padding: 2vh 1.25vw 1.55vh 1.25vw;
     gap: 0.5rem;
     flex-shrink: 0;
     scroll-behavior: smooth;
@@ -289,15 +290,11 @@ body {
 }
 
 .status {
-    font-size: 1vh;
-    font-family: 'Montserrat';
-    font-weight: 600;
-    font-size: 4vh;
     margin: 0;
     color: var(--text);
     display: flex;
     flex-direction: row;
-    gap: .2vw;
+    gap: .45vw;
     align-items: center;
     justify-content: center;
     user-select: none;
@@ -669,6 +666,22 @@ body {
         transform: scale(0.8);
     }
 }
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
 @keyframes slideIn {
     from {
         opacity: 0;
@@ -724,6 +737,7 @@ body {
     /* margin: 0 0 0 4.7vw; */
     justify-content: center;
     backdrop-filter: blur(4px);
+    animation: fadeIn .2s ease forwards;
 }
 
 .mapPopup-content {
@@ -766,20 +780,27 @@ body {
 #map-close {
     position: absolute;
     z-index: 2;
-    right: 0;
-    margin: 1vh;
+    top: 1.5vh;
+    right: .8vw;
+    font-size: 3vh;
+    font-weight: 700;
     cursor: pointer;
-    padding: 1vh;
-    border-radius: 1vh;
-    opacity: 0;
-    backdrop-filter: blur(0);
-    box-shadow: 0 0 0 transparent;
-    transition: opacity .1s linear;
+    padding: 1.5vh .6vw;
+    color: color-mix(in srgb, #050505 35%, transparent);
+    border-radius: 16vh;
+    /* opacity: 0; */
+    backdrop-filter: blur(6px);
+    border: .5vh solid transparent;
+    transition: border .1s linear, backdrop-filter .1s linear, box-shadow .1s linear;
+    /* background-color: var(--bg); */
+    box-shadow: 0 0 5vh rgba(0, 0, 0, .5);
 }
 #map-close:hover {
-    backdrop-filter: blur(200vh);
-    box-shadow: 0 0 4vh #05050536;
-    opacity: 1;
+    /* backdrop-filter: blur(0); */
+    color: #fff;
+    border-color: var(--text);
+    background-color: transparent;
+    box-shadow: 0 0 10vh transparent;
 }
 
 #mapPopup-image.dragging {
@@ -791,6 +812,9 @@ body {
 }
 .mapPopup-div.close {
     animation: popupOut .3s ease forwards;
+}
+#map-popup.close {
+    animation: fadeOut .2s ease forwards;
 }
 
 /* Eventos e mini eventos */

@@ -30,7 +30,7 @@ function navigateShell(page) {
     });
 
     let frame = frames.get(filename);
-    if (frame === currentFrame && !page.includes('?')) return;
+    // if (frame === currentFrame && !page.includes('?')) return;
 
     if (!frame) {
         frame = content.cloneNode(false);
@@ -45,7 +45,11 @@ function navigateShell(page) {
     } else if (page.includes('?') && frame.dataset.page !== page) {
         frame.dataset.page = page;
         frame.src = page;
+    } else if (frame === currentFrame) {
+        frame.contentWindow?.location.reload();
     }
+
+    if (frame === currentFrame) return;
 
     const old = currentFrame;
     old.classList.add('fade-out');
@@ -53,6 +57,7 @@ function navigateShell(page) {
         old.style.display = 'none';
         old.classList.remove('fade-out');
         frame.style.display = '';
+        void frame.offsetWidth;
         currentFrame = frame;
     }, 250);
 }

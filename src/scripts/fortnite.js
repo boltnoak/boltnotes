@@ -316,12 +316,24 @@ async function fillValues(codes = Object.keys(window.stats)) {
     }
 }
 
-////////////////////////////
 /// VISUALIZAÇÃO DE MAPA ///
-////////////////////////////
 document.addEventListener('click', (e) => {
     const mapEl = e.target.closest('.season-popup-map');
     if (mapEl) openMap(mapEl);
+});
+const mapPopupDiv = document.getElementById('map-popup');
+const mapPopup = document.querySelector('.mapPopup-div');
+mapPopupDiv.addEventListener('click', (e) => {
+    if (e.target === mapPopupDiv) {
+        mapPopup.classList.add('close');
+        mapPopupDiv.classList.add('close');
+        
+        mapPopup.addEventListener('animationend', () => {
+            mapPopupDiv.style.display = 'none';
+            mapPopup.classList.remove('close');
+            mapPopupDiv.classList.remove('close');
+        }, { once: true });
+    }
 });
 
 function openMap(el) {
@@ -331,29 +343,10 @@ function openMap(el) {
 
     if (mapPopup && mapImage && code) {
         mapPopup.style.display = "flex";
-        
         mapImage.style.backgroundImage = `url('documents://Fortnite/Assets/${code}-map.webp')`;
         
         prepZoom();
         resetMapZoom();
-    }
-}
-
-function closeMap(el) {
-    const mapPopup = document.getElementById("map-popup");
-    const mapImage = document.querySelector(".mapPopup-div");
-
-    if (mapPopup && mapImage) {
-        mapImage.classList.remove("open");
-        mapImage.classList.add("close");
-
-        mapPopup.addEventListener("animationend", function handler() {
-            mapPopup.style.display = "none";
-            mapPopup.classList.remove("close");
-            resetMapZoom();
-            mapPopup.removeEventListener("animationend", handler);
-            mapImage.classList.remove("close");
-        });
     }
 }
 
@@ -433,14 +426,12 @@ function applyBorderRestrictions(container) {
     translateX = Math.min(Math.max(translateX, minX), maxX);
     translateY = Math.min(Math.max(translateY, minY), maxY);
 }
-
 function updateTransform() {
     const mapImageEl = document.getElementById("mapPopup-image");
     if (mapImageEl) {
         mapImageEl.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
     }
 }
-
 function resetMapZoom() {
     scale = 1;
     translateX = 0;
@@ -458,8 +449,6 @@ async function bindSidebarEvents() {
         };
     });
 }
-
-
 const chaptersGridBtn = document.querySelector('.chapter-list-chapters-grid');
 chaptersGridBtn.addEventListener('click', async (e) => {
     e.preventDefault();

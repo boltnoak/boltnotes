@@ -268,21 +268,27 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+.views-div .gamepanel-no-games {
+    inset: 0;
+    width: auto;
+    height: auto;
+}
 .gamepanel-no-games {
     color: var(--text-dark-gray);
-    font-family: 'Montserrat';
     filter: brightness(2.5);
     font-weight: 650;
     font-size: 2.75vh;
     margin: 0;
     width: 100%;
-    height: 95%;
+    height: 100%;
     display: flex;
     text-align: center;
     justify-content: center;
     align-items: center;
     opacity: .5;
     position: absolute;
+    box-sizing: border-box;
 }
 
 /* .platinandoNowSection {
@@ -516,6 +522,7 @@ body {
     display: flex;
     width: 100%;
     overflow: hidden;
+    position: relative;
 }
 /* Visualisação em grade */
 #view-campaigns.grid {
@@ -2707,23 +2714,27 @@ body.delete-mode-active .game:hover::after {
 }
 #view-campaigns.noGames {
     display: flex ;
-    height: 85% ;
+    height: 100%;
+    flex: 1;
     align-items: start ;
     grid-template-columns: none ;
     grid-template-rows: none ;
     flex: none ;
     visibility: visible ;
     overflow: hidden;
+    position: relative;
 }
 #view-achievements.noGames {
     display: flex ;
-    height: 85% ;
+    height: 100%;
+    flex: 1;
     align-items: start ;
     grid-template-columns: none;
     grid-template-rows: none ;
     flex: none ;
     visibility: visible ;
     overflow: hidden;
+    position: relative;
 }
 .view-options.noGames {
     opacity: 0;

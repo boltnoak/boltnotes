@@ -17,6 +17,9 @@ window.addEventListener('keydown', (e) => {
         window.electronAPI.devTools();
     }
 });
+if (window.electronAPI?.isDev) {
+    document.title = 'BoltNotes Dev';
+}
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     if (!e.target.isContentEditable) return;

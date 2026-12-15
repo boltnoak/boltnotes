@@ -188,8 +188,8 @@ async function loadGames() {
     if (myRenderId !== renderIdGames) return;
 
     const playingNow = document.querySelector(".playingNow-panel");
-    const toPlayDiv  = document.querySelector(".toPlay-panel");
-    const list       = document.getElementById("view-campaigns");
+    const toPlayDiv = document.querySelector(".toPlay-panel");
+    const list = document.getElementById("view-campaigns");
     if (!playingNow || !toPlayDiv) return;
     disposeCards(playingNow); disposeCards(toPlayDiv); disposeCards(list);
 
@@ -249,29 +249,27 @@ async function loadGames() {
         }, Math.min(i, 15) * 40));
     });
 
-    const emptyDiv = (cls, text) => {
-        const d = document.createElement("div");
-        d.className = cls;
-        d.textContent = text;
-        return d;
-    };
-
     const [playingCards, toPlayCards] = await Promise.all([
         makeCards(playing, true),
         makeCards(toPlay, false)
     ]);
     if (myRenderId !== renderIdGames) return;
 
-    const t = window._t || {};
-
     playingNow.replaceChildren(...playingCards);
     if (!playingCards.length) {
-        playingNow.append(emptyDiv("gamepanel-no-games", t["playing-now-nogames"] || "Nenhum jogo em andamento"));
+        const el = document.createElement("p");
+        el.className = 'gamepanel-no-games';
+        await applyLocale();
+        el.textContent = window._t["playing-now-nogames"] || 'Nenhum jogo em andamento';
+        playingNow.append(el);
     }
 
     toPlayDiv.replaceChildren(...toPlayCards);
     if (!toPlayCards.some(c => !c.classList.contains("no-campaign"))) {
-        toPlayDiv.append(emptyDiv("gamepanel-no-games", t["to-play-nogames"] || ""));
+        const el = document.createElement("p");
+        el.className = 'gamepanel-no-games';
+        el.textContent = `${window._t['to-play-nogames']}`;
+        toPlayDiv.append(el);
     }
 
     fadeIn(playingCards);
@@ -301,6 +299,14 @@ async function loadGames() {
 
     applyLocale();
     enableWheelScroll(".playingNow-panel");
+
+    if (!others.length) {
+        const el = document.createElement("p");
+        el.className = "gamepanel-no-games";
+        await applyLocale();
+        el.textContent = `${window._t['nogames']}`;
+        list.appendChild(el);
+    }
 }
 async function createGameCard(game, isPlaying = false, completedIndex = null) {
     const div = document.createElement("div");
@@ -539,21 +545,23 @@ async function loadGamesAchie() {
     for (const card of toPlatinarCards) toPlatinarFragment.appendChild(card);
     toPlatinarDiv.appendChild(toPlatinarFragment);
 
-     if (toPlatinarDiv.childElementCount === 0) {
-        const noGames = document.createElement("div");
-        noGames.className = "gamepanel-no-games";
-        noGames.textContent = `${window._t['to-platinum-nogames']}`;
-        toPlatinarDiv.appendChild(noGames);
+    if (toPlatinarDiv.childElementCount === 0) {
+        const el = document.createElement("p");
+        el.className = "gamepanel-no-games";
+        await applyLocale();
+        el.textContent = `${window._t['to-platinum-nogames']}`;
+        toPlatinarDiv.appendChild(el);
     }
 
     const others = [...backlog, ...completed];
 
     async function renderInBatches(items, container, isPlatinando) {
         if (items.length === 0 && isPlatinando) {
-            const noGames = document.createElement("div");
-            noGames.className = "gamepanel-no-games";
-            noGames.textContent = window._t?.['platinum-now-nogames'] || "Nenhum jogo em andamento";
-            container.appendChild(noGames);
+            const el = document.createElement("p");
+            el.className = "gamepanel-no-games";
+            await applyLocale();
+            el.textContent = window._t?.['platinum-now-nogames'] || "Nenhum jogo em andamento";
+            container.appendChild(el);
             return;
         }
 
@@ -607,6 +615,14 @@ async function loadGamesAchie() {
     };
 
     enableWheelScroll('.platinandoNow-panel');
+
+    if (!others.length) {
+        const el = document.createElement("p");
+        el.className = "gamepanel-no-games";
+        await applyLocale();
+        el.textContent = `${window._t['nogames']}`;
+        list.appendChild(el);
+    }
 }
 async function createGameAchieCard(game, completedIndex = null) {
     const div = document.createElement("div");
@@ -783,7 +799,7 @@ function toggleViewMode(mode) {
         platinandoNowSection.style.display = 'none';
         toPlatinarSection.style.display = 'none';
         playingNowSection.style.display = 'flex';
-        toPlaySection.style.display = 'grid';
+        toPlaySection.style.display = 'flex';
     } else if (currentMode === 'achievements') {
         if (sortRatingHigh) sortRatingHigh.style.display = 'none';
         if (sortRatingLow) sortRatingLow.style.display = 'none';
@@ -796,7 +812,7 @@ function toggleViewMode(mode) {
         playingNowSection.style.display = 'none';
         toPlaySection.style.display = 'none';
         platinandoNowSection.style.display = 'flex';
-        toPlatinarSection.style.display = 'grid';
+        toPlatinarSection.style.display = 'flex';
     } else if (currentMode === 'charts') {
         document.querySelector('.view-bar').style.display = 'none';
         renderChart();
@@ -1102,7 +1118,6 @@ function checkTextOverflow() {
 
     function calculate() {
         document.fonts.ready.then(() => {
-            // Processa o Desenvolvedor
             if (devText && devTitleDiv) {
                 const overflowDistance = devText.scrollWidth - devTitleDiv.clientWidth;
                 if (overflowDistance > 0) {
@@ -1113,7 +1128,6 @@ function checkTextOverflow() {
                 }
             }
 
-            // Processa a Publicadora
             if (pubText && pubTitleDiv) {
                 const overflowDistance = pubText.scrollWidth - pubTitleDiv.clientWidth;
                 if (overflowDistance > 0) {
@@ -1126,10 +1140,8 @@ function checkTextOverflow() {
         });
     }
 
-    // Roda logo após um pequeno delay para dar tempo de qualquer animação de abertura estabilizar
     setTimeout(calculate, 50);
 
-    // E cria um observador caso o tamanho mude dinamicamente depois
     if (devTitleDiv) {
         const observer = new ResizeObserver(() => calculate());
         observer.observe(devTitleDiv);
