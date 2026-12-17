@@ -79,17 +79,65 @@ a {
     position: relative;
 }
 
+.download-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: .35vw;
+    padding: 2vh 1vw;
+    flex: 1;
+    box-sizing: border-box;
+}
+.download-btn i {
+    color: var(--btn-text-color);
+    font-size: 3vh;
+}
+.download-btn[data-system="Linux"] {
+    position: relative;
+    box-sizing: border-box;
+}
+.download-btn p {
+    margin: 0;
+    flex: 1;
+}
+.download-btn[data-system="Linux"]::after {
+    content: "\f107";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    color: var(--btn-text-color);
+    font-size: 3vh;
+    transition: transform .15s;
+}
+.download-btn[data-system="Linux"].open::after {
+    transform: rotate(180deg);
+}
+.download-btn[data-system="Linux"].open #linux-options {
+    display: flex;
+}
+
+.linux-btn-div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    box-sizing: border-box;
+}
+
 #linux-options {
     display: none;
     position: absolute;
-    /* top: 62.45vh; */
-    flex-direction: row-reverse;
+    flex-direction: row;
     gap: 1vh;
     padding: 1vh;
-    transform: translateX(-.75vw);
+    z-index: 99;
+    top: 8.75vh;
+    width: 100%;
+    box-sizing: border-box;
     background-color: var(--btn);
     border-radius: 2.25vh;
-    margin: 19.25vh 0 0 0;
     border: solid .175rem var(--btn-hover);
     background-image: linear-gradient(to bottom, var(--btn) 0%, var(--tab-active) 80%);
 }
@@ -102,6 +150,7 @@ a {
     font-weight: 750;
     height: fit-content;
     scale: 1;
+    flex: 1;
     border-top: .455vh solid var(--btn-hover-glow);
     transition: background .2s linear;
     cursor: pointer;
@@ -146,6 +195,8 @@ a {
     display: flex;
     gap: 1.5vh;
     flex-direction: column;
+    box-sizing: border-box;
+    width: 25%;
 }
 .home-main img {
     height: 62vh;

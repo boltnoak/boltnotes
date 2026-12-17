@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/9e5cf35a11.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
     <div class="home-main">
@@ -27,24 +27,25 @@
             <h1 class="name">BOLTNOTES</h1>
             <p class="info">Notes, Games Backlog and Fortnite Season Reviews, all in one place.</p>
             <div class="home-main-downloads">
-                <a href="https://github.com/boltnoak/boltnotes/releases/latest/download/boltnotes-windows-x64-setup.exe">
+                <a class="download-btn" data-system="Windows" href="https://github.com/boltnoak/boltnotes/releases/latest/download/boltnotes-windows-x64-setup.exe">
                     <i class="fa-brands fa-windows"></i>
-                    Windows
+                    <p>Windows</p>
                 </a>
-                <a id="linux-btn">
-                    <i class="fa-brands fa-linux"></i>
-                    Linux
-                    <i id="linux-btn-arrow" class="fa-solid fa-angle-down"></i>
-                </a>
-                <div id="linux-options">
-                    <a class="linux-option" href="flatpak+https://boltnoak.github.io/boltnotes/com.boltnoak.boltnotes.flatpakref">
-                        <i class="fa-solid fa-cube"></i>
-                        Flatpak
+                <div class="linux-btn-div">
+                    <a class="download-btn" data-system="Linux" id="linux-btn">
+                        <i class="fa-brands fa-linux"></i>
+                        <p>Download</p>
                     </a>
-                    <a class="linux-option" href="https://github.com/boltnoak/boltnotes/releases/latest/download/boltnotes-linux-x86_64.AppImage">
-                        <i class="fa-solid fa-cube"></i>
-                        AppImage
-                    </a>
+                    <div id="linux-options">
+                        <a class="linux-option" href="flatpak+https://boltnoak.github.io/boltnotes/com.boltnoak.boltnotes.flatpakref">
+                            <i class="fa-solid fa-cube"></i>
+                            Flatpak
+                        </a>
+                        <a class="linux-option" href="https://github.com/boltnoak/boltnotes/releases/latest/download/boltnotes-linux-x86_64.AppImage">
+                            <i class="fa-solid fa-cube"></i>
+                            AppImage
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
