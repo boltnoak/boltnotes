@@ -172,9 +172,8 @@ async function loadCloudChapters() {
 
     const config = await getConfig();
     const language = config.language || "en";
-    const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-${language}.json`;
 
-    const content = await fetchWithCache(url, `fn-seasons-${language}`);
+    const content = await fetchFortniteJSON(`fn-seasons-${language}`);
     cachedChapters = content || {};
     cachedSeasons = flattenSeasons(cachedChapters);
     return cachedChapters;
@@ -198,7 +197,7 @@ async function initFeaturedFortnite() {
 
     const { code, season } = latest;
 
-    await ensureSeasonPackage(code);
+    await ensureSeasonAsset(code);
 
     const chapter = getChapterOf(code);
     const chapterLabel = getChapterShort(chapter.key);
@@ -218,6 +217,7 @@ async function initFeaturedFortnite() {
         prefix = `${seasonLabel} ${season.name}`;
     }
 
+    document.getElementById('recent-season-name').dataset.i18n = '';
     document.getElementById('recent-season-name').textContent = prefix.trim();
     document.querySelector('.recent-season').dataset.season = code;
 

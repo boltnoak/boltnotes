@@ -1,17 +1,25 @@
-// function getTauri() {
-//     return window.__TAURI__ || window.parent?.__TAURI__;
-// }
+/// DEV TOOLS ///
+window.addEventListener('keydown', (e) => {
+    if (!window.electronAPI || !window.electronAPI.isDev) {
+        if (e.code === "F5" || e.code === "F12") {
+            e.preventDefault();
+        }
+        return;
+    }
+    if (e.code == "F5") {
+        const bodyElement = document.querySelector('.pageBody');
+        if (bodyElement) {
+            sessionStorage.setItem('pageBodyScroll', bodyElement.scrollTop);
+        }
+        window.location.reload();
+    }
+    if (e.code == "F12") {
+        window.electronAPI.devTools();
+    }
+});
 
 window.electronAPI.isFlatpak().then(flatpak => {
     if (flatpak) document.documentElement.classList.add('is-flatpak');
-});
-
-document.addEventListener('DOMContentLoaded', async () => {
-    const versionEl = document.getElementById('app-version');
-    if (!versionEl) return
-
-    const version = await window.electronAPI.getAppVersion();
-    if (versionEl) versionEl.innerText = `v${version}`;
 });
 
 async function getConfig() {
@@ -20,27 +28,6 @@ async function getConfig() {
 async function updateConfig(config, value) {
     await window.electronAPI.config.updateConfig(config, value);
 }
-
-async function getSteamData(appid) {
-    return await window.electronAPI.getSteamData(appid);
-}
-async function findCachedImage(folder, name) {
-    return await window.electronAPI.findCachedImage(folder, name)
-}
-
-const DOCS = 'documents://';
-
-const docUrl = (filePath) =>
-  DOCS + String(filePath).split('/').map(encodeURIComponent).join('/');
-
-async function safeFetch(url, options) {
-  try {
-    return await fetch(url, options);
-  } catch (err) {
-    return { ok: false, status: 0, error: err, text: async () => '' };
-  }
-}
-
 async function loadJson(filePath) {
     const res = await safeFetch(docUrl(filePath));
     if (!res.ok) return {};
@@ -48,9 +35,7 @@ async function loadJson(filePath) {
     if (!text.trim()) return {};
     return JSON.parse(text);
 }
-
 let jsonSaveQueue = Promise.resolve();
-
 function saveJson(filePath, data) {
     const run = async () => {
         const res = await safeFetch(docUrl(filePath), {
@@ -64,6 +49,27 @@ function saveJson(filePath, data) {
     const result = jsonSaveQueue.then(run);
     jsonSaveQueue = result.catch(() => {});
     return result;
+}
+
+
+
+async function getSteamData(appid) {
+    return await window.electronAPI.getSteamData(appid);
+}
+async function findCachedImage(folder, name) {
+    return await window.electronAPI.findCachedImage(folder, name)
+}
+
+
+const docUrl = (filePath) =>
+  'documents://' + String(filePath).split('/').map(encodeURIComponent).join('/');
+
+async function safeFetch(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (err) {
+    return { ok: false, status: 0, error: err, text: async () => '' };
+  }
 }
 
 const IMG_EXTS = ['.jpg', '.png'];

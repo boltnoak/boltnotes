@@ -135,7 +135,7 @@ body {
     overflow-x: hidden;
 }
 .chapter-image-div {
-    height: 100%;
+    height: 24.5vh;
     width: 100%;
     overflow: hidden;
     border-radius: 1vh;
@@ -143,9 +143,11 @@ body {
 }
 .chapter-image {
     width: 100%;
-    height: 100%;
+    height: 20.5vh;
     object-fit: cover;
-    z-index: 1;
+    box-sizing: border-box;
+    border-radius: 1vh;
+    transition: filter .15s ease;
 }
 #chapter {
     border-radius: 1.5vh;
@@ -157,21 +159,11 @@ body {
     gap: 1vh;
     animation: popupBGIn .2s ease-in-out;
 }
-#chapter:hover .chapter-image-div {
+#chapter:hover .chapter-image {
     filter: brightness(1.15);
 }
-.title {
-    font-size: 2.8vh;
-    color: var(--text);
-    margin: 0;
-    font-weight: 700;
-    text-decoration: none;
-    object-fit: cover;
-    justify-self: center;
-    backdrop-filter: blur(15px);
-    padding: 0;
-    z-index: 2;
-    position: relative;
+#chapter p {
+    height: 4vh;
 }
 .chapters {
     border-radius: 4vh;
@@ -1020,17 +1012,17 @@ body {
     display: flex;
     flex-direction: column-reverse;
 }
-.chapter-btn:hover .chapter-image {
+/* .chapter-btn:hover .chapter-image {
     transform: scale(1.05);
-}
-.chapter-image {
+} */
+/* .chapter-image {
     width: 100%;
     height: 25vh;
     object-fit: cover;
     image-rendering:crisp-edges;
     transition: transform 0.1s ease-in-out;
     z-index: 1;
-}
+} */
 .chapter-title {
     font-size: 3vh;
     color: var(--text);

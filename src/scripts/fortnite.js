@@ -14,8 +14,7 @@ let currentChapter = sessionStorage.getItem('fortniteChapter');
 async function loadReleaseDates() {
     if (cachedReleaseDates) return cachedReleaseDates;
 
-    const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-releaseDates.json`;
-    const content = await fetchWithCache(url, 'fn-seasons-releaseDates');
+    const content = await fetchFortniteJSON('fn-seasons-releaseDates');
     cachedReleaseDates = content || {};
     return cachedReleaseDates;
 }
@@ -37,9 +36,8 @@ async function loadCloudChapters() {
 
     const config = await getConfig();
     const language = config.language || "en";
-    const url = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/fn-seasons-${language}.json`;
 
-    const content = await fetchWithCache(url, `fn-seasons-${language}`);
+    const content = await fetchFortniteJSON(`fn-seasons-${language}`);
     cachedChapters = content || {};
     cachedSeasons = flattenSeasons(cachedChapters);
     return cachedChapters;
@@ -114,46 +112,47 @@ async function initFortnitePage() {
 }
 
 async function bootFortnite() {
-    const screen = document.getElementById('loading-screen');
-    const text = document.getElementById('loading-text');
-    const progress = document.querySelector('.progress');
-    const bar = document.getElementById('fortnite-progress');
+    // const screen = document.getElementById('loading-screen');
+    // const text = document.getElementById('loading-text');
+    // const progress = document.querySelector('.progress');
+    // const bar = document.getElementById('fortnite-progress');
 
-    if (await readLocalManifest()) {
-        screen.remove();
-        await initFortnitePage();
+    // if (await readLocalManifest()) {
+    //     screen.remove();
+    //     await initFortnitePage();
 
-        syncFortniteAssets()
-            .then((r) => { if (r?.updated) refreshAfterAssetUpdate(); })
-            .catch((err) => console.warn('Assets - atualização em segundo plano:', err.message));
-        return;
-    }
+    //     syncFortniteAssets()
+    //         .then((r) => { if (r?.updated) refreshAfterAssetUpdate(); })
+    //         .catch((err) => console.warn('Assets - atualização em segundo plano:', err.message));
+    //     return;
+    // }
 
-    let screenShown = false;
-    const showScreen = () => {
-        if (screenShown) return;
-        screenShown = true;
-        screen.style.display = '';
-    };
+    // let screenShown = false;
+    // const showScreen = () => {
+    //     if (screenShown) return;
+    //     screenShown = true;
+    //     screen.style.display = '';
+    // };
 
-    try {
-        await syncFortniteAssets(({ done, total }) => {
-            showScreen();
-            progress.classList.add('active');
-            const mb = (n) => (n / 1048576).toFixed(1);
-            text.textContent = `${mb(done)} / ${mb(total)} MB`;
-            bar.style.width = `${total ? (done / total) * 100 : 0}%`;
-        });
-        await initFortnitePage();
-    } catch (err) {
-        showScreen();
-        text.textContent = err.message;
-        return;
-    }
+    // try {
+    //     // await syncFortniteAssets(({ done, total }) => {
+    //     //     showScreen();
+    //     //     progress.classList.add('active');
+    //     //     const mb = (n) => (n / 1048576).toFixed(1);
+    //     //     text.textContent = `${mb(done)} / ${mb(total)} MB`;
+    //     //     bar.style.width = `${total ? (done / total) * 100 : 0}%`;
+    //     // });
+    //     await initFortnitePage();
+    // } catch (err) {
+    //     // showScreen();
+    //     text.textContent = err.message;
+    //     return;
+    // }
+    await initFortnitePage();
 
-    if (!screenShown) { screen.remove(); return; }
-    screen.classList.add('hide');
-    screen.addEventListener('transitionend', () => screen.remove(), { once: true });
+    // if (!screenShown) { screen.remove(); return; }
+    // screen.classList.add('hide');
+    // screen.addEventListener('transitionend', () => screen.remove(), { once: true });
 }
 
 async function refreshAfterAssetUpdate() {
@@ -161,7 +160,7 @@ async function refreshAfterAssetUpdate() {
     await renderChapter(data, currentChapter);
     await loadChaptersGrid();
 }
-bootFortnite();
+initFortnitePage();
 
 async function initData() {
     try {
@@ -284,8 +283,18 @@ async function renderChapter(seasonsData, chapterKey) {
         }
 
         if (releaseDateSpan) releaseDateSpan.id = `${code}-releaseDate`;
-        if (bg) { bg.loading = 'lazy'; bg.decoding = 'async'; bg.src = `documents://Fortnite/Assets/${code}.webp`; }
-        if (seasonMap) { seasonMap.loading = 'lazy'; seasonMap.decoding = 'async'; seasonMap.src = `documents://Fortnite/Assets/${code}-map.webp`; }
+
+        const setImg = (img, key) => {
+            if (!img) return;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            ensureSeasonAsset(key).then((ok) => {
+                if (ok) img.src = `documents://Fortnite/Assets/${key}.webp`;
+            });
+        };
+
+        setImg(bg, code);
+        setImg(seasonMap, `${code}-map`);
 
         if (ratingSpan) ratingSpan.id = `${code}-rating`;
         if (levelsSpan) levelsSpan.id = `${code}-levels`;
@@ -478,13 +487,30 @@ async function loadChaptersGrid() {
     const chapters = Object.entries(cachedChapters);
     if (!chapters.length) return;
 
-    document.querySelector('.chapter-section').innerHTML = chapters.map(([key, chapter]) => `
-        <a id="chapter" data-chapter="${key}" class="button">
-            <div class="chapter-image-div">
-                <img class="chapter-image" src="documents://Fortnite/Assets/${key}-cover.webp">
-            </div>
-            <p class="label">${chapter.name}</p>
-        </a>`).join('');
+    const chaptersList = document.querySelector('.chapter-section');
+
+    for (const [key, chapter] of chapters) {
+        const div = document.createElement('a');
+        div.className = 'button';
+        div.id = 'chapter';
+        div.dataset.chapter = key;
+
+        const img = document.createElement('img');
+        img.className = 'chapter-image';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        ensureSeasonAsset(`cover-${key}`).then((ok) => {
+            if (ok) img.src = `documents://Fortnite/Assets/cover-${key}.webp`;
+        });
+
+        const title = document.createElement('p');
+        title.className = 'label';
+        title.textContent = chapter.name;
+
+        div.append(img, title);
+        chaptersList.appendChild(div);
+    }
+
     await bindSidebarEvents();
     applyLocale();
 }
@@ -563,9 +589,25 @@ async function openSeasonPopup(code) {
     const statusChangers = document.querySelectorAll('.status-changer');
     const ratingToggle = document.querySelector('.season-popup-rating-div');
 
-    banner.src = `documents://Fortnite/Assets/${code}.webp`;
-    map.src = `documents://Fortnite/Assets/${code}-map.webp`;
-    character.src = `documents://Fortnite/Assets/${code}-character.webp`;
+    banner.classList.remove('loaded');
+    character.classList.remove('loaded');
+    map.classList.remove('loaded');
+    banner.src = '';
+    character.src = '';
+    map.src = '';
+
+    const setImg = (img, key) => {
+        if (!img) return;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        ensureSeasonAsset(key).then((ok) => {
+            if (ok) img.src = `documents://Fortnite/Assets/${key}.webp`;
+        });
+    };
+
+    setImg(banner, code);
+    setImg(character, `${code}-character`);
+    setImg(map, `${code}-map`);
     map.dataset.code = code;
 
     const chapter = getChapterOf(code);

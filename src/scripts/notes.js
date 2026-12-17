@@ -1,5 +1,5 @@
 /// CONSTANTES ///
-const content = document.getElementById("content");
+const content = document.getElementById("noteContent");
 const tablist = document.getElementById("tabs");
 const titleBar = document.querySelector('.title-bar');
 const noteTitleElement = document.getElementById('title-note');
@@ -16,33 +16,34 @@ let isEditingTitle = false;
 let oldTitleName = "";
 let saveTimeout;
 let isFirstLoad = true;
+let currentNote = "";
 
 /// RENDERIZAÇÃO ///
-function parseLinks(text) {
-    return text.replace(/\[([^=\]]+)=([^\]]+)\]/g, (_, label, url) => `<a href="${url}">${label}</a>`);
-}
-function parseIMG(text) {
-    text = text.replace(/\/img\//g,
-        () => `<div class="image-uploader-placeholder" onclick="triggerImageUpload()"><p>Escolher imagem</p></div>`);
-    return text.replace(/\{image=([^}]+)\}/g,
-        (_, url) => `<img loading="lazy" src="documents://Notes/Media/${url}" class="image">`);
-}
-function parseMarkdown(text) {
+function parseText(text) {
     return text
+        // Links
+        .replace(/\[([^=\]]+)=([^\]]+)\]/g, (_, label, url) => `<a href="${url}">${label}</a>`)
+
+        // Títulos
         .replace(/^### (.*)$/gm, "<h3>$1</h3>")
         .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-        .replace(/^# (.*)$/gm, "<h1>$1</h1>");
+        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+
+        // Imagens
+        .replace(/\/img\//g, () => `<div class="image-uploader-placeholder" onclick="triggerImageUpload()"><p>Escolher imagem</p></div>`)
+        .replace(/\{image=([^}]+)\}/g, (_, url) => `<img loading="lazy" src="documents://Notes/Media/${url}" class="image">`)
+
+        // Linhas ocultas
+        .replace(/\n^\/\/ (.*)$/gm, "");
 }
-function parseHidden(text) {
-    return text.replace(/\n^\/\/ (.*)$/gm, "")
-}
+
 function decodeHtml(text) {
     return text
         .replace(/&amp;/g, "&")
         .replace(/&lt;/g, "<")
         .replace(/&gt;/g, ">")
         .replace(/&quot;/g, '"')
-        .replace(/&#039;/g, "'");
+        .replace(/&#039;/g, "'")
 }
 
 function getTextFromEditor() {
@@ -98,10 +99,7 @@ function renderContent() {
     if (editing) {
         content.innerHTML = rawContent.replace(/\n/g, "<br>");
     } else {
-        let html = parseMarkdown(rawContent);
-        html = parseLinks(html);
-        html = parseHidden(html);
-        html = parseIMG(html);
+        let html = parseText(rawContent);
         html = html.replace(/<\/h([1-3])>\n/g, "</h$1>").replace(/\n/g, "<br>");
         content.innerHTML = html;
     }
@@ -278,11 +276,8 @@ async function loadNotes() {
     const data = await res.text();
     const names = data.split("\n").map(l => l.trim()).filter(Boolean);
 
-    const activeName = tablist.querySelector(".tab.active")?.dataset.name;
-
-    tablist.innerHTML = names.map(name => `
-        <p class="tab${name === activeName ? ' active' : ''}" data-name="${name}">
-            <!-- <i class="fa-solid fa-grip-vertical tab-drag-handle"></i> -->
+    tablist.innerHTML = names.map(name =>
+        `<p class="tab" data-name="${name}">
             <span class="tab-name">${name}</span>
             <i id="delete-note" class="fa-solid fa-trash" style="display: none;"></i>
         </p>`).join("");
@@ -295,7 +290,7 @@ async function loadNotes() {
         forceFallback: true,
         fallbackOnBody: true,
         onEnd: async () => {
-            const newOrder = [...tablist.querySelectorAll('.tab')].map(t => t.dataset.name).join('\n');
+            const newOrder = [...tablist.querySelectorAll('.tab')].map(e => e.dataset.name).join('\n');
             await saveNotesOrder(newOrder);
         }
     });
@@ -314,12 +309,11 @@ tablist.addEventListener("click", (e) => {
 
 function openTab(tab) {
     if (!tab) return;
-    tablist.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    loadNote(tab, false);
+    currentNote = tab.dataset.name;
+    openNote(tab, false);
 }
 
-async function loadNote(tab, edit = false) {
+async function openNote(tab, edit = false) {
     const name = tab.dataset.name;
     const safeName = encodeURIComponent(name);
 
@@ -343,22 +337,9 @@ async function loadNote(tab, edit = false) {
     }
 }
 
-function openFromHash() {
-    const hash = decodeURIComponent(window.location.hash.substring(1));
-    if (!hash) return false;
-
-    const tab = [...tablist.querySelectorAll('.tab')].find(t => t.dataset.name === hash);
-    if (!tab) return false;
-
-    tab.classList.add("active");
-    openTab(tab);
-    return true;
-}
-
 async function saveNote() {
-    const name = tablist.querySelector(".tab.active")?.dataset.name;
-    if (!name) return;
-    await saveNoteFile(name, rawContent);
+    if (!currentNote) return;
+    await saveNoteFile(currentNote, rawContent);
 }
 
 async function deleteNote(name) {

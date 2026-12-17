@@ -110,9 +110,7 @@ body {
     cursor: pointer;
 }
 .tab-configs-title {
-    font-size: 5vh;
-    font-weight: 900;
-    margin: 0;
+    font-weight: 900 !important;
 }
 .toggle::after {
     content: "\f111";

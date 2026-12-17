@@ -236,3 +236,8 @@ async function changeTheme(e) {
     window.parent.applyTheme()
     applyTheme()
 }
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const versionEl = document.getElementById('app-version');
+    versionEl.innerText = `v${await window.electronAPI.getAppVersion()}`;
+});

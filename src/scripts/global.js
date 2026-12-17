@@ -1,25 +1,7 @@
-// DEV TOOLS //
-window.addEventListener('keydown', (e) => {
-    if (!window.electronAPI || !window.electronAPI.isDev) {
-        if (e.code === "F5" || e.code === "F12") {
-            e.preventDefault();
-        }
-        return;
-    }
-    if (e.code == "F5") {
-        const bodyElement = document.querySelector('.pageBody');
-        if (bodyElement) {
-            sessionStorage.setItem('pageBodyScroll', bodyElement.scrollTop);
-        }
-        window.location.reload();
-    }
-    if (e.code == "F12") {
-        window.electronAPI.devTools();
-    }
-});
 if (window.electronAPI?.isDev) {
     document.title = 'BoltNotes Dev';
 }
+
 document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
     if (!e.target.isContentEditable) return;
@@ -35,7 +17,7 @@ document.addEventListener('paste', (e) => {
     document.execCommand('insertText', false, text);
 });
 
-// BARRA DE TÍTULO/BOTÕES DO APP //
+/// BARRA DE TÍTULO ///
 function minimizeApp() { window.electronAPI.menu.minimizeApp() }
 function maximizeApp() { window.electronAPI.menu.maximizeApp() }
 function closeApp() { window.electronAPI.menu.closeApp() }
@@ -66,11 +48,6 @@ requestAnimationFrame(() => {
         document.documentElement.classList.add('sidebar-color-ready');
     });
 });
-
-async function viewDownloadPackage(packageName) {
-    const name = document.querySelector('.download-status-name');
-    name.textContent = packageName;
-}
 
 function getOrdinalSuffix(day) {
     if (day > 3 && day < 21) return 'th';
@@ -145,50 +122,34 @@ async function formatDate(dataStr, style = 'default') {
     }
 }
 
-async function fetchWithRetry(url, options = {}, retries = 2, delay = 1000) {
-    for (let i = 0; i <= retries; i++) {
-        try {
-            const response = await fetch(url, options);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return response;
-        } catch (error) {
-            if (i === retries) throw error;
-            await new Promise(resolve => setTimeout(resolve, delay));
-        }
-    }
-}
-
-async function updateCacheInBackground(url, cacheKey) {
-    const response = await fetchWithRetry(url, {}, 2, 1000);
-    const data = await response.json();
-    localStorage.setItem(cacheKey, JSON.stringify(data));
-    return data;
-}
-
-async function fetchWithCache(url, cacheKeyName) {
-    const cacheKey = `cache:${cacheKeyName}`;
+async function fetchFortniteJSON(key) {
+    const fortniteUrl = `https://gist.githubusercontent.com/boltnoak/a836e64254fca6d8263c6d66347e021d/raw/${key}.json`;
+    const cacheKey = `cache:${key}`;
     const cached = localStorage.getItem(cacheKey);
 
     if (cached) {
         try {
             const parsedCache = JSON.parse(cached);
 
-            updateCacheInBackground(url, cacheKey).catch(() => {});
-
+            const response = await fetch(fortniteUrl);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            localStorage.setItem(cacheKey, JSON.stringify(data));
             return parsedCache;
         } catch (error) {
-            console.warn(`Cache corrompido ou quebrado, buscando novo: ${cacheKeyName}`);
+            console.warn(`Cache corrompido ou quebrado, buscando novo: ${key}`);
         }
     }
 
     try {
-        const response = await fetchWithRetry(url, {}, 2, 1000);
+        const response = await fetch(fortniteUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
 
         localStorage.setItem(cacheKey, JSON.stringify(data));
         return data;
     } catch (error) {
-        console.warn(`Falha ao buscar online e sem cache disponível: ${cacheKeyName}`);
+        console.warn(`Falha ao buscar online e sem cache disponível: ${key}`);
         return null;
     }
 }
