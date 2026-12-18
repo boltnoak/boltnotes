@@ -1,5 +1,5 @@
 [Flatpak Ref]
-Name=com.boltnoak.boltnotes
+Name=io.github.boltnoak.boltnotes
 Branch=master
 Title=BoltNotes
 IsRuntime=false
