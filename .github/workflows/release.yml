@@ -36,8 +36,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           DATE=$(date -u +%Y-%m-%d)
-          sed -i -E "s|<release version=\"[^\"]*\" date=\"[^\"]*\"/>|<release version=\"$VERSION\" date=\"$DATE\"/>|" build/com.boltnoak.boltnotes.metainfo.xml
-          grep "<release" build/com.boltnoak.boltnotes.metainfo.xml
+          sed -i -E "s|<release version=\"[^\"]*\" date=\"[^\"]*\"/>|<release version=\"$VERSION\" date=\"$DATE\"/>|" build/io.github.boltnoak.boltnotes.metainfo.xml
+          grep "<release" build/io.github.boltnoak.boltnotes.metainfo.xml
 
       - name: Build Linux
         env:
@@ -89,9 +89,9 @@ jobs:
           RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
           EOF
 
-          cat <<EOF > com.boltnoak.boltnotes.flatpakref
+          cat <<EOF > io.github.boltnoak.boltnotes.flatpakref
           [Flatpak Ref]
-          Name=com.boltnoak.boltnotes
+          Name=io.github.boltnoak.boltnotes
           Branch=master
           Title=BoltNotes
           IsRuntime=false
@@ -102,7 +102,7 @@ jobs:
           RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
           EOF
 
-          git add .nojekyll flatpak/ boltnotes.flatpakrepo com.boltnoak.boltnotes.flatpakref
+          git add .nojekyll flatpak/ boltnotes.flatpakrepo io.github.boltnoak.boltnotes.flatpakref
           git commit -m "Update Flatpak repo and .flatpakrepo for ${{ github.ref_name }}" || echo "nothing to commit"
           git push origin gh-pages --force
 
