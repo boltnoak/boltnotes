@@ -1,7 +1,7 @@
 {
     "name": "boltnotes",
     "productName": "BoltNotes",
-    "version": "1.23.3",
+    "version": "1.24.0",
     "description": "Notes, Games Backlog and Fortnite Season Reviews",
     "desktopName": "io.github.boltnoak.boltnotes.desktop",
     "main": "src-electron/main.js",
