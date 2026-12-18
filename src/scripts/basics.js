@@ -72,6 +72,10 @@ async function safeFetch(url, options) {
   }
 }
 
+const GAMES_FILE = "Games/games.json";
+const GAMES_CAMPAIGNS_FILE = "Games/campaigns.json";
+const GAMES_ACHIEVEMENTS_FILE = "Games/achievements.json";
+
 const IMG_EXTS = ['.jpg', '.png'];
 const EXT_BY_MIME = {
     'image/jpeg': '.jpg',
@@ -196,9 +200,8 @@ async function pickBg(bgUrl) {
 let jsonQueue = Promise.resolve();
 
 function updateImagesJSON(game, { cover, hero }) {
-    const FILE = "Games/games.json";
     jsonQueue = jsonQueue.then(async () => {
-        const data = await loadJson(FILE);
+        const data = await loadJson(GAMES_FILE);
         const lista = Array.isArray(data) ? data : (data.games || []);
 
         const jogoEncontrado = lista.find(j => j.name === game);
@@ -210,7 +213,7 @@ function updateImagesJSON(game, { cover, hero }) {
         if (cover) jogoEncontrado.cover = cover;
         if (hero)  jogoEncontrado.hero  = hero;
 
-        await saveJson(FILE, data);
+        await saveJson(GAMES_FILE, data);
         return true;
     }).catch(e => {
         console.error('Erro ao salvar imagens no JSON:', e);
@@ -284,7 +287,7 @@ async function addGame(newGameData, doHasCampaign, doHasAchievements, achieTotal
 
     const asList = (v) => (Array.isArray(v) ? v : []);
 
-    const gamesData = await loadJson('Games/games.json');
+    const gamesData = await loadJson(GAMES_FILE);
     const games = asList(gamesData.games);
     games.push({
         name: newGameData.name,
@@ -296,9 +299,9 @@ async function addGame(newGameData, doHasCampaign, doHasAchievements, achieTotal
         ...(newGameData.hero && { hero: newGameData.hero }),
         ...(newGameData.custom && { custom: newGameData.custom }),
     });
-    await saveJson('Games/games.json', { ...gamesData, games });
+    await saveJson(GAMES_FILE, { ...gamesData, games });
 
-    const statusList = asList(await loadJson('Games/campaigns.json'));
+    const statusList = asList(await loadJson(GAMES_CAMPAIGNS_FILE));
     statusList.push({
         name: newGameData.name,
         status: 'ajogar',
@@ -306,9 +309,9 @@ async function addGame(newGameData, doHasCampaign, doHasAchievements, achieTotal
         completeDate: '',
         hasCampaign: doHasCampaign,
     });
-    await saveJson('Games/campaigns.json', statusList);
+    await saveJson(GAMES_CAMPAIGNS_FILE, statusList);
 
-    const achievementsList = asList(await loadJson('Games/achievements.json'));
+    const achievementsList = asList(await loadJson(GAMES_ACHIEVEMENTS_FILE));
     const entry = {
         name: newGameData.name,
         appid: newGameData.appid,
@@ -324,7 +327,7 @@ async function addGame(newGameData, doHasCampaign, doHasAchievements, achieTotal
     }
 
     achievementsList.push(entry);
-    await saveJson('Games/achievements.json', achievementsList);
+    await saveJson(GAMES_ACHIEVEMENTS_FILE, achievementsList);
 
     return { success: true };
   } catch (error) {

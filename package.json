@@ -3,11 +3,11 @@
     "productName": "BoltNotes",
     "version": "1.23.3",
     "description": "Notes, Games Backlog and Fortnite Season Reviews",
-    "desktopName": "com.boltnoak.boltnotes.desktop",
+    "desktopName": "io.github.boltnoak.boltnotes.desktop",
     "main": "src-electron/main.js",
     "private": true,
     "build": {
-        "appId": "com.boltnoak.boltnotes",
+        "appId": "io.github.boltnoak.boltnotes",
         "productName": "BoltNotes",
         "compression": "normal",
         "extraResources": [
@@ -52,8 +52,8 @@
             "runtimeVersion": "24.08",
             "files": [
                 [
-                    "build/com.boltnoak.boltnotes.metainfo.xml",
-                    "share/metainfo/com.boltnoak.boltnotes.metainfo.xml"
+                    "build/io.github.boltnoak.boltnotes.metainfo.xml",
+                    "share/metainfo/io.github.boltnoak.boltnotes.metainfo.xml"
                 ]
             ],
             "finishArgs": [
@@ -62,7 +62,7 @@
                 "--share=ipc",
                 "--share=network",
                 "--filesystem=xdg-config/autostart:create",
-                "--filesystem=xdg-documents",
+                "--filesystem=~/.boltnotes",
                 "--device=dri",
                 "--talk-name=org.kde.StatusNotifierWatcher",
                 "--talk-name=org.freedesktop.Notifications"

@@ -2,6 +2,10 @@
 const REVIEWS_FILE = "Fortnite/reviews.json";
 const STATS_FILE = "Fortnite/stats.json";
 
+/// FOLDERS ///
+const FORTNITE_FOLDER = 'documents://Fortnite';
+const FORTNITE_ASSETS = FORTNITE_FOLDER + '/Assets';
+
 /// VARIÁVEIS ///
 let reviews = {};
 let stats = {};
@@ -109,50 +113,6 @@ function debouncedSave(code) {
 async function initFortnitePage() {
     await initData();
     await Promise.all([loadChaptersGrid(), loadChapters()]);
-}
-
-async function bootFortnite() {
-    // const screen = document.getElementById('loading-screen');
-    // const text = document.getElementById('loading-text');
-    // const progress = document.querySelector('.progress');
-    // const bar = document.getElementById('fortnite-progress');
-
-    // if (await readLocalManifest()) {
-    //     screen.remove();
-    //     await initFortnitePage();
-
-    //     syncFortniteAssets()
-    //         .then((r) => { if (r?.updated) refreshAfterAssetUpdate(); })
-    //         .catch((err) => console.warn('Assets - atualização em segundo plano:', err.message));
-    //     return;
-    // }
-
-    // let screenShown = false;
-    // const showScreen = () => {
-    //     if (screenShown) return;
-    //     screenShown = true;
-    //     screen.style.display = '';
-    // };
-
-    // try {
-    //     // await syncFortniteAssets(({ done, total }) => {
-    //     //     showScreen();
-    //     //     progress.classList.add('active');
-    //     //     const mb = (n) => (n / 1048576).toFixed(1);
-    //     //     text.textContent = `${mb(done)} / ${mb(total)} MB`;
-    //     //     bar.style.width = `${total ? (done / total) * 100 : 0}%`;
-    //     // });
-    //     await initFortnitePage();
-    // } catch (err) {
-    //     // showScreen();
-    //     text.textContent = err.message;
-    //     return;
-    // }
-    await initFortnitePage();
-
-    // if (!screenShown) { screen.remove(); return; }
-    // screen.classList.add('hide');
-    // screen.addEventListener('transitionend', () => screen.remove(), { once: true });
 }
 
 async function refreshAfterAssetUpdate() {
@@ -289,7 +249,7 @@ async function renderChapter(seasonsData, chapterKey) {
             img.loading = 'lazy';
             img.decoding = 'async';
             ensureSeasonAsset(key).then((ok) => {
-                if (ok) img.src = `documents://Fortnite/Assets/${key}.webp`;
+                if (ok) img.src = `${FORTNITE_ASSETS}/${key}.webp`;
             });
         };
 
@@ -352,7 +312,7 @@ function openMap(el) {
 
     if (mapPopup && mapImage && code) {
         mapPopup.style.display = "flex";
-        mapImage.style.backgroundImage = `url('documents://Fortnite/Assets/${code}-map.webp')`;
+        mapImage.style.backgroundImage = `url('${FORTNITE_ASSETS}/${code}-map.webp')`;
         
         prepZoom();
         resetMapZoom();
@@ -500,7 +460,7 @@ async function loadChaptersGrid() {
         img.loading = 'lazy';
         img.decoding = 'async';
         ensureSeasonAsset(`cover-${key}`).then((ok) => {
-            if (ok) img.src = `documents://Fortnite/Assets/cover-${key}.webp`;
+            if (ok) img.src = `${FORTNITE_ASSETS}/cover-${key}.webp`;
         });
 
         const title = document.createElement('p');
@@ -601,7 +561,7 @@ async function openSeasonPopup(code) {
         img.loading = 'lazy';
         img.decoding = 'async';
         ensureSeasonAsset(key).then((ok) => {
-            if (ok) img.src = `documents://Fortnite/Assets/${key}.webp`;
+            if (ok) img.src = `${FORTNITE_ASSETS}/${key}.webp`;
         });
     };
 

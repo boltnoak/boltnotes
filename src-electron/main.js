@@ -16,22 +16,41 @@ const isFlatpak = process.platform === 'linux' &&
 ipcMain.handle('app:is-flatpak', () => isFlatpak);
 
 const DOCUMENTS = path.join(
-    app.getPath('documents'),
-    'BoltNotes'
+    os.homedir(),
+    '.boltnotes'
 );
 const BUNDLE = path.join(
     __dirname,
     '..',
     'src'
 );
+const FORTNITE = path.join(
+    DOCUMENTS,
+    'Fortnite'
+);
+const GAMES = path.join(
+    DOCUMENTS,
+    'Games'
+);
+const NOTES = path.join(
+    DOCUMENTS,
+    'Notes'
+);
+
+const NOTES_MEDIA = path.join(
+    DOCUMENTS,
+    'Notes',
+    'Media'
+);
+
 
 function startFolders() {
     const folders = [
         DOCUMENTS,
-        path.join(DOCUMENTS, 'Fortnite'),
-        path.join(DOCUMENTS, 'Games'),
-        path.join(DOCUMENTS, 'Notes'),
-        path.join(DOCUMENTS, 'Notes', 'Media')
+        path.join(FORTNITE),
+        path.join(GAMES),
+        path.join(NOTES),
+        path.join(NOTES_MEDIA)
     ];
     folders.forEach(folder => {if (!fs.existsSync(folder)) {fs.mkdirSync(folder, { recursive: true })}});
 }
@@ -225,7 +244,7 @@ if (!gotTheLock && app.isPackaged) {
     });
 }
 
-// UPDATES //
+/// UPDATES ///
 autoUpdater.on('checking-for-update', () => { win?.webContents.send('update-status', 'Verificando atualizações...') });
 autoUpdater.on('update-available', (info) => { win?.webContents.send('update-status', 'Atualização disponível!') });
 autoUpdater.on('download-progress', (progressObj) => { win?.webContents.send('update-progress', progressObj.percent) });
@@ -280,7 +299,7 @@ ipcMain.handle('updates:check-update', async () => {
     }
 });
 
-// MENU FUNCTIONS //
+/// MENU FUNCTIONS ///
 ipcMain.on('menu:maximize-app', () => {
     if (!win) return;
 
@@ -306,7 +325,7 @@ ipcMain.on('menu:is-maximized-sync', (event) => {
     event.returnValue = win ? win.isMaximized() : false;
 });
 
-// BASIC FUNCTIONS //
+/// BASIC FUNCTIONS ///
 ipcMain.on('devTools', () => {
     if (!app.isPackaged && win && !win.isDestroyed()) { win.webContents.toggleDevTools() }
 });
@@ -329,7 +348,7 @@ ipcMain.handle('open-file', async (event, url) => {
 });
 ipcMain.handle('app-version', () => { return app.getVersion() });
 
-// CONFIG FUNCTIONS //
+/// CONFIG FUNCTIONS ///
 ipcMain.handle('config:get', () => { return getConfig() });
 ipcMain.on('config:update', (event, { key, value }) => {
     const configFile = path.join(app.getPath('userData'),'settings.json');
@@ -364,7 +383,7 @@ function manageStartup(openOSstart) {
 
         const flatpakId = process.env.FLATPAK_ID;
         const isFlatpak = !!flatpakId || fs.existsSync('/.flatpak-info');
-        const appId = flatpakId || 'com.boltnoak.boltnotes';
+        const appId = flatpakId || 'io.github.boltnoak.boltnotes';
 
         const autostartPath = path.join(
             autostartDir,
@@ -459,7 +478,7 @@ function makeTray() {
     });
 }
 
-// GAMES //
+/// GAMES ///
 ipcMain.handle('games:get-steam-data', async (_, appid) => {
     const id = String(appid ?? '').trim();
     if (!id) return null;
@@ -514,7 +533,7 @@ ipcMain.handle('games:get-steam-data', async (_, appid) => {
         return null;
     }
 });
-const IMAGES_ROOT = path.join(DOCUMENTS, 'Games');
+const IMAGES_ROOT = path.join(GAMES);
 const EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
 
 ipcMain.handle('find-cached-image', (_e, { folder, baseName }) => {
@@ -527,7 +546,7 @@ ipcMain.handle('find-cached-image', (_e, { folder, baseName }) => {
 
 // BACKUP //
 const BACKUP_FOLDERS = ['Notes', 'Fortnite', 'Games'];
-const BACKUP_EXCLUDE = ['Fortnite/Assets', 'Games/Covers', 'Games/Backgrounds'];
+const BACKUP_EXCLUDE = ['Fortnite/Assets', 'Fortnite/assets-manifest.json', 'Games/Covers', 'Games/Backgrounds'];
 
 function isBackupExcluded(rel) {
     return BACKUP_EXCLUDE.some(ex => rel === ex || rel.startsWith(ex + '/'));
@@ -551,7 +570,7 @@ ipcMain.handle('backup:create', async () => {
     const stamp = new Date().toISOString().slice(0, 10);
     const { canceled, filePath } = await dialog.showSaveDialog(win, {
         title: 'Save Backup',
-        defaultPath: path.join(app.getPath('documents'), `BoltNotes-Backup-${stamp}.zip`),
+        defaultPath: path.join(DOCUMENTS, `BoltNotes-Backup-${stamp}.zip`),
         filters: [{ name: 'BoltNotes Backup', extensions: ['zip'] }]
     });
     if (canceled || !filePath) return { status: 'canceled' };
@@ -607,7 +626,7 @@ ipcMain.handle('backup:restore', async () => {
             const name = e.entryName.replace(/\\/g, '/');
             if (!BACKUP_FOLDERS.includes(name.split('/')[0])) return false;
             if (isBackupExcluded(name)) return false;
-            return path.join(DOCUMENTS, name).startsWith(DOCUMENTS + path.sep); // evita zip slip
+            return path.join(DOCUMENTS, name).startsWith(DOCUMENTS + path.sep);
         });
         if (!valid.length) return { status: 'invalid' };
 

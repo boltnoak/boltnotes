@@ -21,8 +21,6 @@ document.querySelectorAll('.page[href]').forEach(a => {
     });
 });
 
-const FORTNITE_STATS = "Fortnite/stats.json";
-
 function buildIconPattern(el, cell = 64) {
     const icons = (el.dataset.icons || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!icons.length) return;
@@ -49,28 +47,6 @@ function buildIconPattern(el, cell = 64) {
     el.replaceChildren(grid);
 }
 document.querySelectorAll('.icon-pattern').forEach(el => buildIconPattern(el));
-
-function getSeasonStats(code) {
-    return (window.stats[code] ??= { rating: "N/A", levels: "0", wins: "0", locked: false });
-}
-let saveQueue = Promise.resolve();
-function saveStats() {
-    const run = saveQueue.then(() => saveJson(FORTNITE_STATS, window.stats));
-    saveQueue = run.catch(() => {});
-    return run;
-}
-async function initFortniteData() {
-    try {
-        const statsData = await loadJson(FORTNITE_STATS);
-        if (statsData !== null && (typeof statsData !== 'object' || Array.isArray(statsData))) {
-            throw new Error("stats.json inválido");
-        }
-        window.stats = statsData ?? {};
-        statsReady = true;
-    } catch (err) {
-        console.error("Falha ao ler stats, nada será salvo", err);
-    }
-}
 
 function changeFeatured(el) {
     const code = el.dataset.value;
@@ -136,9 +112,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 });
 
-////////////////
 /// FORTNITE ///
-////////////////
+const FORTNITE_ASSETS = 'documents://Fortnite/Assets';
+const FORTNITE_STATS = "Fortnite/stats.json";
+
+function getSeasonStats(code) {
+    return (window.stats[code] ??= { rating: "N/A", levels: "0", wins: "0", locked: false });
+}
+let saveQueue = Promise.resolve();
+function saveStats() {
+    const run = saveQueue.then(() => saveJson(FORTNITE_STATS, window.stats));
+    saveQueue = run.catch(() => {});
+    return run;
+}
+async function initFortniteData() {
+    try {
+        const statsData = await loadJson(FORTNITE_STATS);
+        if (statsData !== null && (typeof statsData !== 'object' || Array.isArray(statsData))) {
+            throw new Error("stats.json inválido");
+        }
+        window.stats = statsData ?? {};
+        statsReady = true;
+    } catch (err) {
+        console.error("Falha ao ler stats, nada será salvo", err);
+    }
+}
+
 const isChapterKey = (key) => /^chapter\d+$/i.test(key);
 function getChapterOf(code) {
     const key = cachedSeasons?.[code]?.chapter;
@@ -224,7 +223,7 @@ async function initFeaturedFortnite() {
     await fillValues();
     const status = document.querySelectorAll('.status-info');
     status.forEach((e) => e.classList.add('ready'));
-    document.getElementById('recentSeason-image').src = `documents://Fortnite/Assets/${code}.webp`;
+    document.getElementById('recentSeason-image').src = `${FORTNITE_ASSETS}/${code}.webp`;
 }
 
 window.reloadFortnite = async () => {
@@ -275,7 +274,7 @@ async function fillValues() {
     levels.textContent = season.levels || "1";
     wins.textContent = season.wins || "0";
     
-    const percent = Math.max(0, Math.min((season.levels / 200) * 100, 100));
+    const percent = Math.max(0, Math.min((season.levels / 200) * 100, 100)) || 0;
     const formatted = percent % 1 === 0 ? percent.toFixed(0) : percent.toFixed(0);
     levelsText.textContent = `${window._t['progress']} - ${formatted}%`;
     levelsBar.style.width = `${formatted}%`;

@@ -440,7 +440,7 @@ async function loadStatus() {
         return cachedCampaignStatus;
     }
     try {
-        const content = await loadJson(`Games/campaigns.json`);
+        const content = await loadJson(CAMPAIGNS_FILE);
         cachedCampaignStatus = content || {};
         return cachedCampaignStatus;
     } catch (e) {
@@ -1973,7 +1973,7 @@ function gerarCoresInterpoladas(corInicial, corFinal, passos) {
     return resultado;
 }
 async function getFinishedStats() {
-  const campaigns = await loadJson('Games/campaigns.json');
+  const campaigns = await loadJson(CAMPAIGNS_FILE);
   if (!Array.isArray(campaigns)) return {};
 
   const counts = {};
@@ -2125,23 +2125,23 @@ async function deleteGame(gameName) {
   try {
     const name = String(gameName);
 
-    const gamesData = await loadJson('Games/games.json');
+    const gamesData = await loadJson(FILE);
     if (Array.isArray(gamesData.games)) {
       gamesData.games = gamesData.games.filter((g) => g.name !== name);
-      await saveJson('Games/games.json', gamesData);
+      await saveJson(FILE, gamesData);
     }
 
-    for (const file of ['Games/campaigns.json', 'Games/achievements.json']) {
+    for (const file of [CAMPAIGNS_FILE, ACHIEVEMENTS_FILE]) {
       const list = await loadJson(file);
       if (Array.isArray(list)) {
         await saveJson(file, list.filter((g) => g.name !== name));
       }
     }
 
-    const notes = await loadJson('Games/notes.json');
+    const notes = await loadJson(FILE);
     if (notes && typeof notes === 'object' && !Array.isArray(notes) && name in notes) {
       delete notes[name];
-      await saveJson('Games/notes.json', notes);
+      await saveJson(NOTES_FILE, notes);
     }
 
     return { success: true };

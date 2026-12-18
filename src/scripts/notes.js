@@ -18,6 +18,11 @@ let saveTimeout;
 let isFirstLoad = true;
 let currentNote = "";
 
+/// FOLDERS ///
+const MEDIA_BASE = 'documents://Notes/Media';
+const BASE = 'documents://Notes';
+const LIST_URL = `${BASE}/.NotesList`;
+
 /// RENDERIZAÇÃO ///
 function parseText(text) {
     return text
@@ -25,18 +30,17 @@ function parseText(text) {
         .replace(/\[([^=\]]+)=([^\]]+)\]/g, (_, label, url) => `<a href="${url}">${label}</a>`)
 
         // Títulos
-        .replace(/^### (.*)$/gm, "<h3>$1</h3>")
-        .replace(/^## (.*)$/gm, "<h2>$1</h2>")
-        .replace(/^# (.*)$/gm, "<h1>$1</h1>")
+        .replace(/^### (.*)$/gm, '<h3 class="label-m">$1</h3>')
+        .replace(/^## (.*)$/gm, '<h2 class="title">$1</h2>')
+        .replace(/^# (.*)$/gm, '<h1 class="title-m">$1</h1>')
 
         // Imagens
         .replace(/\/img\//g, () => `<div class="image-uploader-placeholder" onclick="triggerImageUpload()"><p>Escolher imagem</p></div>`)
-        .replace(/\{image=([^}]+)\}/g, (_, url) => `<img loading="lazy" src="documents://Notes/Media/${url}" class="image">`)
+        .replace(/\{image=([^}]+)\}/g, (_, url) => `<img loading="lazy" src="${MEDIA_BASE}/${url}" class="image">`)
 
         // Linhas ocultas
-        .replace(/\n^\/\/ (.*)$/gm, "");
+        .replace(/^\/\/ .*\n?/gm, "");
 }
-
 function decodeHtml(text) {
     return text
         .replace(/&amp;/g, "&")
@@ -45,7 +49,6 @@ function decodeHtml(text) {
         .replace(/&quot;/g, '"')
         .replace(/&#039;/g, "'")
 }
-
 function getTextFromEditor() {
     return content.innerHTML
         .replace(/<br\s*\/?>/gi, "\n")
@@ -58,7 +61,6 @@ function getTextFromEditor() {
         .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&")
         .trim();
 }
-
 function highlightLinks() {
     if (!window.CSS || !CSS.highlights) return;
     CSS.highlights.delete('lk-sym');
@@ -108,10 +110,7 @@ function renderContent() {
 }
 
 /// CARREGAR / SALVAR ///
-const BASE = 'documents://Notes';
-
 const noteUrl = (name) => `${BASE}/${encodeURIComponent(name)}.txt`;
-const LIST_URL = `${BASE}/.NotesList`;
 
 async function renameNote(oldName, newName) {
     const cleanOld = oldName.trim();
@@ -234,7 +233,6 @@ async function saveNotesOrder(content) {
 
     if (!res.ok) throw new Error('Falha ao salvar a ordem das notas.');
 }
-const MEDIA_BASE = 'documents://Notes/Media';
 const mediaUrl = (fileName) => `${MEDIA_BASE}/${encodeURIComponent(fileName)}`;
 
 const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
@@ -272,7 +270,7 @@ async function selectAddImage() {
 }
 
 async function loadNotes() {
-    const res = await fetch(`documents://Notes/.NotesList`);
+    const res = await fetch(`${BASE}/.NotesList`);
     const data = await res.text();
     const names = data.split("\n").map(l => l.trim()).filter(Boolean);
 
@@ -318,7 +316,7 @@ async function openNote(tab, edit = false) {
     const safeName = encodeURIComponent(name);
 
     try {
-        const res = await fetch(`documents://Notes/${safeName}.txt`);
+        const res = await fetch(`${BASE}/${safeName}.txt`);
         if (!res.ok) throw new Error("Nota não encontrada");
         const data = await res.text();
 

@@ -46,68 +46,6 @@ async function fetchWithTimeout(url, options = {}, ms = 2000) {
     }
 }
 
-
-// async function syncFortniteAssets(onProgress) {
-//     const localManifest = await readLocalManifest();
-
-//     if (!navigator.onLine) {
-//         if (localManifest) return { offline: true };
-//         throw new Error('Sem conexão e sem assets locais do Fortnite.');
-//     }
-
-//     let remote;
-//     try {
-//         const res = await fetchWithTimeout(`${REMOTE_BASE}/manifest.json`, { cache: 'no-store' });
-//         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-//         remote = await res.json();
-//         if (!Array.isArray(remote?.packages)) throw new Error('Manifest remoto inválido.');
-//     } catch (err) {
-//         console.warn('Assets - manifest remoto indisponível:', err.message);
-//         if (localManifest) return { offline: true };
-//         throw new Error('Sem conexão e sem assets locais do Fortnite.');
-//     }
-
-//     const local = localManifest || { version: 0, packages: [] };
-//     const localHash = new Map(local.packages.map((p) => [p.name, p.hash]));
-//     const pending = remote.packages.filter((p) => localHash.get(p.name) !== p.hash);
-//     if (!pending.length) return { updated: false };
-
-//     const totalBytes = pending.reduce((n, p) => n + p.size, 0);
-//     let doneBytes = 0;
-//     onProgress?.({ done: 0, total: totalBytes, count: pending.length });
-
-//     const remoteNames = new Set(remote.packages.map((p) => p.name));
-//     const installed = new Map(
-//         local.packages.filter((p) => remoteNames.has(p.name)).map((p) => [p.name, p])
-//     );
-//     const failed = [];
-//     const queue = [...pending];
-
-//     async function worker() {
-//         while (queue.length) {
-//             const f = queue.shift();
-//             try {
-//                 await installFile(f);
-//                 installed.set(f.name, slim(f));
-//             } catch (err) {
-//                 console.error(`Assets - ${f.name}:`, err.message);
-//                 failed.push(f.name);
-//             }
-//             doneBytes += f.size;
-//             onProgress?.({ done: doneBytes, total: totalBytes, count: pending.length });
-//         }
-//     }
-//     await Promise.all(Array.from({ length: 4 }, worker));
-
-//     await writeManifest({
-//         version: failed.length ? local.version : remote.version,
-//         packages: [...installed.values()],
-//     });
-
-//     if (failed.length) throw new Error(`Falha ao baixar: ${failed.join(', ')}`);
-//     return { updated: true };
-// }
-
 let remoteManifestPromise = null;
 function getRemoteManifest() {
     if (!remoteManifestPromise) {

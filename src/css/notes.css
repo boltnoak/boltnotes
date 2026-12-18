@@ -284,12 +284,9 @@ body.dragging-tab * {
 }
 #title-note,
 .note-list-bar p {
-    font-weight: 800;
-    padding: 0;
-    padding: .25vh .25vw;
+    padding: .25vh .25vw !important;
     border: solid .5vh transparent;
     border-radius: 1vh;
-    font-size: 5vh;
     margin: 0;
     color: var(--text);
     caret-color: var(--text-gray);
@@ -334,12 +331,13 @@ body.dragging-tab * {
     margin: .5vh;
 }
 h1, h2, h3 {
-    font-weight: 700;
     margin: 0;
 }
-h1 {
-    font-family: 4vh
-}
+/* h1 {
+    width: fit-content;
+    border-bottom: solid .75vh var(--text);
+    margin: 0 0 1.25vh 0;
+} */
 .image {
     height: 50vh;
     border-radius: 1vh;
