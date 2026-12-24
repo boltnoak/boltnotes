@@ -1,37 +1,5 @@
 @import url(basics.css);
 
-.pageBody {
-    display: flex;
-    flex-direction: column;
-    /* margin-top: 2vh; */
-    gap: 1vh;
-    position: relative;
-}
-
-/* Básico */
-.boltnotes-logo-div {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 80%; 
-    width: 100%;
-}
-
-.notes-logo {
-  font-weight: 400;
-  font-size: 3vh;
-  margin: 0;
-  color: var(--text-dark-gray);
-  user-select: none;
-}
-.boltnotes-logo {
-    height: 100%; 
-    width: 60vh;
-    background-color: var(--text);
-    mask: url(../assets/boltnotes-logo.svg) no-repeat center / contain;
-    -webkit-mask: url(../assets/boltnotes-logo.svg) no-repeat center / contain;
-    user-select: none;
-}
 .sep-bar-v {
     margin: 0 .8vw 2vh .8vw;
 }
@@ -71,9 +39,9 @@
 .tab {
     display: flex;
     font-size: 3vh;
-    font-weight: 550;
+    font-weight: 600;
     flex-direction: row;
-    background-color: var(--tab);
+    /* background-color: var(--tab); */
     padding: 2vh 1vw;
     position: relative;
     gap: .4vw;
@@ -81,14 +49,11 @@
     cursor: pointer;
     margin: 0;
     justify-content: center;
-    background: linear-gradient(to bottom, var(--tab-active), var(--tab), var(--tab-active));
+    /* background: linear-gradient(to bottom, var(--tab-active), var(--tab), var(--tab-active)); */
     align-items: center;
     text-align: center;
     user-select: none;
     overflow: hidden;
-}
-.tab:hover {
-    background: linear-gradient(to bottom, var(--btn), var(--tab-hover), var(--btn));
 }
 .tab-name {
     width: fit-content;
@@ -195,6 +160,8 @@ body.dragging-tab * {
     cursor: pointer;
     z-index: 98;
 }
+body { position: relative; }
+/* .note-view { top: 7.25vh; bottom: 0; height: auto; } */
 #editSorting:hover {
     background-color: var(--tab-hover);
 }
@@ -212,23 +179,19 @@ body.dragging-tab * {
 #toggleDeleteBtns:hover {
     background-color: var(--btn-hover);
 } */
-#note-list .sep-bar {
-    margin: 0 0 .5vh 0;
-}
 
 /* Visualização de notas */
 .note-view {
     display: none;
     flex-direction: column;
     width: 100%;
-    height: calc(100% - 11.1vh);
-    flex: 1;
+    height: 100%;
     overflow: hidden;
     overflow-y: auto;
-    z-index: 50;
+    z-index: 99;
     position: absolute;
     background-color: var(--bg);
-    bottom: 0;
+    top: 0;
 }
 .title-bar {
     display: flex;
@@ -237,12 +200,12 @@ body.dragging-tab * {
     flex-direction: row;
     align-items: center;
     text-align: center;
-    justify-content: space-between;
-    gap: .5vw;
-    padding: 1.5vh 1vw;
+    justify-content: start;
+    gap: .8vw;
+    padding: 1.5vh 1vw 1.24vh 1vw;
     z-index: 99;
-    border-bottom: solid .76vh var(--tab-active);
-    background-image: linear-gradient(to top, var(--bg) 25%, var(--tab-active) 100%);
+    border-bottom: solid .76vh var(--text);
+    background-image: linear-gradient(to bottom, var(--text) 25%, var(--text-light-gray) 100%);
 }
 .note-list-bar {
     display: flex;
@@ -255,42 +218,18 @@ body.dragging-tab * {
     width: 100%;
     height: 100%;
 }
-.note-list-bar .button,
-.open-note-bar .button {
+#note-list-bar i,
+#open-note-bar i {
     padding: 1.75vh 1vw;
     font-size: 2.75vh;
 }
-.note-list-bar .button:hover,
-.open-note-bar .button:hover {
-    scale: 1;
-}
-.open-note-bar {
-    display: none;
-    margin: 0;
-    flex-direction: row;
-    align-items: center;
-    text-align: center;
-    justify-content: space-between;
-    gap: .5vw;
-    width: 100%;
-    height: 100%;
-}
-.open-note-bar div,
-.note-list-bar div {
-    display: flex;
-    flex-direction: row;
-    gap: .65vw;
-    align-items: center;
-}
-#title-note,
-.note-list-bar p {
+#title-note {
     padding: .25vh .25vw !important;
     border: solid .5vh transparent;
     border-radius: 1vh;
     margin: 0;
-    color: var(--text);
-    caret-color: var(--text-gray);
-    cursor: text;
+    color: var(--tab-active);
+    caret-color: var(--text);
 }
 #title-note:focus {
     border: solid .5vh var(--btn-hover);
@@ -317,6 +256,7 @@ body.dragging-tab * {
 #noteContent a {
     color: var(--btn-color);
     text-decoration: none;
+    cursor: pointer;
     font-weight: 400;
     margin: 0;
     transition: opacity .1s;
@@ -393,7 +333,7 @@ h1, h2, h3 {
     color: var(--text-gray);
     font-size: 12vh;
 }
-
+#noteContent > div.hidden-line::before { content: "// "; }
 ::highlight(lk-sym)   { color: var(--text-dark-gray) }
 ::highlight(lk-title) { color: color-mix(in srgb, var(--btn-color) 75%, transparent); }
 ::highlight(lk-url)   { color: var(--text-dark-gray) }

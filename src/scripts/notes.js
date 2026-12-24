@@ -6,7 +6,7 @@ const noteTitleElement = document.getElementById('title-note');
 const editBtn = document.getElementById("edit-note");
 const newBtn = document.getElementById("newNote-add");
 const toggleDeleteBtn = document.getElementById('toggleDeleteBtns');
-document.querySelector('.note-list-bar').style.display = 'flex';
+document.getElementById('note-list-bar').style.display = 'flex';
 
 /// VARIÁVEIS ///
 let sortableInstance = null;
@@ -17,6 +17,8 @@ let oldTitleName = "";
 let saveTimeout;
 let isFirstLoad = true;
 let currentNote = "";
+let activeDiv = null;
+let showHidden = false;
 
 /// FOLDERS ///
 const MEDIA_BASE = 'documents://Notes/Media';
@@ -50,45 +52,67 @@ function decodeHtml(text) {
         .replace(/&#039;/g, "'")
 }
 function getTextFromEditor() {
-    return content.innerHTML
-        .replace(/<br\s*\/?>/gi, "\n")
-        .replace(/<\/(div|p)>/gi, "")
-        .replace(/<(div|p)>/gi, "\n")
-        .replace(/<\/?[bi]>/gi, "")
-        .replace(/<span[^>]*>/gi, "").replace(/<\/span>/gi, "")
-        .replace(/<[^>]+>/gi, "")
-        .replace(/&nbsp;/gi, " ")
-        .replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&amp;/gi, "&")
-        .trim();
+    return [...content.children].map(d => d.dataset.raw ?? d.textContent).join('\n');
 }
+const lineOf = n => (n?.nodeType === 3 ? n.parentNode : n)?.closest?.('#noteContent > div') ?? null;
+function setLineRaw(d) {
+    const raw = d.dataset.raw ?? d.textContent;
+    delete d.dataset.raw;
+    d.hidden = false;
+    d.textContent = raw;
+    if (!raw) d.innerHTML = '<br>';
+}
+function setCaret(d, off) {
+    const r = document.createRange();
+    const t = d.firstChild;
+    if (t?.nodeType === 3) r.setStart(t, Math.min(off, t.length)); else r.setStart(d, 0);
+    r.collapse(true);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function caretOffset(d) {
+    const s = getSelection();
+    const r = document.createRange();
+    r.selectNodeContents(d);
+    r.setEnd(s.anchorNode, s.anchorOffset);
+    return r.toString().length;
+}
+function scheduleSave() {
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+        rawContent = getTextFromEditor();
+        saveNote().catch(e => console.error("Erro ao salvar:", e));
+    }, 500);
+}
+
 function highlightLinks() {
     if (!window.CSS || !CSS.highlights) return;
     CSS.highlights.delete('lk-sym');
     CSS.highlights.delete('lk-title');
     CSS.highlights.delete('lk-url');
-    if (!editing) return;
+    const d = activeDiv;
+    if (!d?.isConnected) return;
 
     const sym = [], title = [], url = [];
     const re = /\[([^=\]\n]+)=([^\]\n]+)\]/g;
-    const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
     let node;
 
     while ((node = walker.nextNode())) {
         const mk = (a, b) => {
-        const r = new Range();
-        r.setStart(node, a);
-        r.setEnd(node, b);
-        return r;
+            const r = new Range();
+            r.setStart(node, a);
+            r.setEnd(node, b);
+            return r;
         };
         re.lastIndex = 0;
         let m;
         while ((m = re.exec(node.data))) {
-        const s = m.index;
-        const t0 = s + 1, t1 = t0 + m[1].length;
-        const u0 = t1 + 1, u1 = u0 + m[2].length;
-        sym.push(mk(s, t0), mk(t1, u0), mk(u1, u1 + 1));
-        title.push(mk(t0, t1));
-        url.push(mk(u0, u1));
+            const s = m.index;
+            const t0 = s + 1, t1 = t0 + m[1].length;
+            const u0 = t1 + 1, u1 = u0 + m[2].length;
+            sym.push(mk(s, t0), mk(t1, u0), mk(u1, u1 + 1));
+            title.push(mk(t0, t1));
+            url.push(mk(u0, u1));
         }
     }
 
@@ -98,15 +122,15 @@ function highlightLinks() {
 }
 
 function renderContent() {
-    if (editing) {
-        content.innerHTML = rawContent.replace(/\n/g, "<br>");
-    } else {
-        let html = parseText(rawContent);
-        html = html.replace(/<\/h([1-3])>\n/g, "</h$1>").replace(/\n/g, "<br>");
-        content.innerHTML = html;
-    }
-    content.contentEditable = editing;
-    highlightLinks();
+    editing = true;
+    content.innerHTML = '';
+    rawContent.split('\n').forEach(l => {
+        const d = document.createElement('div');
+        d.dataset.raw = l;
+        content.appendChild(d);
+        setLineRendered(d);
+    });
+    activeDiv = null;
 }
 
 /// CARREGAR / SALVAR ///
@@ -275,7 +299,7 @@ async function loadNotes() {
     const names = data.split("\n").map(l => l.trim()).filter(Boolean);
 
     tablist.innerHTML = names.map(name =>
-        `<p class="tab" data-name="${name}">
+        `<p class="tab button" data-name="${name}">
             <span class="tab-name">${name}</span>
             <i id="delete-note" class="fa-solid fa-trash" style="display: none;"></i>
         </p>`).join("");
@@ -322,14 +346,14 @@ async function openNote(tab, edit = false) {
 
         rawContent = decodeHtml(data);
         editing = edit;
-        editBtn.className = editing ? "button fa-solid fa-unlock" : "button fa-solid fa-lock";
+        // editBtn.className = editing ? "button fa-solid fa-unlock" : "button fa-solid fa-lock";
 
         renderContent();
         noteTitleElement.textContent = name;
         window.location.hash = safeName;
-        document.querySelector('.note-list-bar').style.display = 'none';
+        // document.getElementById('note-list-bar').style.display = 'none';
         document.querySelector('.note-view').style.display = 'flex';
-        document.querySelector('.open-note-bar').style.display = 'flex';
+        // document.getElementById('open-note-bar').style.display = 'flex';
     } catch (err) {
         console.error("Erro ao carregar a nota:", err);
     }
@@ -376,10 +400,7 @@ async function exitNote() {
         await saveNote();
         editing = false;
     }
-    window.location.hash = "";
     document.querySelector('.note-view').style.display = 'none';
-    document.querySelector('.open-note-bar').style.display = 'none';
-    document.querySelector('.note-list-bar').style.display = 'flex';
 }
 
 /// EDIÇÃO ///
@@ -389,18 +410,56 @@ async function editToggle() {
         rawContent = getTextFromEditor();
         await saveNote();
     }
-    editBtn.className = editing ? "button fa-solid fa-unlock" : "button fa-solid fa-lock";
+    // editBtn.className = editing ? "button fa-solid fa-unlock" : "button fa-solid fa-lock";
     renderContent();
 }
+const headingClass = t =>
+    /^### /.test(t) ? 'label-m' : /^## /.test(t) ? 'title' : /^# /.test(t) ? 'title-m' : '';
 
-content.addEventListener("input", async () => {
-    if (!editing) return;
-    rawContent = getTextFromEditor();
+function refreshActive() {
     highlightLinks();
-    clearTimeout(saveTimeout);
-    saveTimeout = setTimeout(async () => {
-        await saveNote();
-    }, 500);
+    CSS.highlights.delete('md-sym');
+    const d = activeDiv;
+    if (!d?.isConnected) return;
+    d.className = headingClass(d.textContent);
+    const m = d.textContent.match(/^#{1,3} /);
+    const t = d.firstChild;
+    if (!m || t?.nodeType !== 3) return;
+    const r = new Range();
+    r.setStart(t, 0);
+    r.setEnd(t, m[0].length);
+    CSS.highlights.set('md-sym', new Highlight(r));
+}
+const isHiddenLine = raw => /^\/\/ /.test(raw);
+function setLineRendered(d) {
+    const raw = d.dataset.raw ?? d.textContent;
+    d.className = '';
+    d.dataset.raw = raw;
+    if (isHiddenLine(raw)) {
+        d.hidden = !showHidden;
+        if (showHidden) {
+            d.innerHTML = parseText(raw.slice(3)) || '<br>';
+            d.classList.add('hidden-line');
+        } else {
+            d.innerHTML = '<br>';
+        }
+        return;
+    }
+    d.hidden = false;
+    d.innerHTML = parseText(raw) || '<br>';
+}
+
+// content.addEventListener('input', () => {
+//     if (!editing) return;
+//     rawContent = getTextFromEditor();
+//     highlightLinks();
+//     clearTimeout(saveTimeout);
+//     saveTimeout = setTimeout(() => {
+//         saveNote().catch(e => console.error("Erro ao salvar:", e));
+//     }, 500);
+// });
+content.addEventListener('mousedown', (e) => {
+    if (e.target.closest('[data-raw] a, .image-uploader-placeholder')) e.preventDefault();
 });
 
 content.addEventListener("click", (e) => {
@@ -428,18 +487,88 @@ noteTitleElement.addEventListener('click', () => {
     noteTitleElement.contentEditable = true;
     noteTitleElement.focus();
 });
-noteTitleElement.addEventListener('blur', finishTitleEdit);
-noteTitleElement.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+document.addEventListener('selectionchange', () => {
+    const s = getSelection();
+    if (!s.rangeCount || !content.contains(s.anchorNode)) return;
+    const d = lineOf(s.anchorNode);
+    if (!d || d === activeDiv) return;
+    const prev = activeDiv;
+    activeDiv = d;
+    if (prev?.isConnected) setLineRendered(prev);
+    if (d.dataset.raw !== undefined) { setLineRaw(d); setCaret(d, d.textContent.length); }
+    refreshActive();
+});
+
+content.addEventListener('focus', () => {
+    if (editing) return;
+    editing = true;
+    renderContent();
+    const r = document.createRange();
+    r.selectNodeContents(content);
+    r.collapse(false);
+    const s = getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+});
+
+content.addEventListener('blur', () => {
+    if (activeDiv?.isConnected) setLineRendered(activeDiv);
+    activeDiv = null;
+    clearTimeout(saveTimeout);
+    rawContent = getTextFromEditor();
+    saveNote().catch(console.error);
+});
+
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'h') {
         e.preventDefault();
-        noteTitleElement.blur();
-    }
-    if (e.key === 'Escape') {
-        noteTitleElement.textContent = oldTitleName;
-        noteTitleElement.contentEditable = false;
-        isEditingTitle = false;
+        showHidden = !showHidden;
+        [...content.children].forEach(d => {
+            if (d !== activeDiv && isHiddenLine(d.dataset.raw ?? '')) setLineRendered(d);
+        });
     }
 });
+content.addEventListener('keydown', (e) => {
+    const d = activeDiv, s = getSelection();
+    if (!d || !s.isCollapsed) return;
+    const off = caretOffset(d), text = d.textContent;
+
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        const nd = document.createElement('div');
+        d.after(nd);
+        d.textContent = text.slice(0, off);
+        nd.textContent = text.slice(off);
+        if (!nd.textContent) nd.innerHTML = '<br>';
+        activeDiv = nd;
+        setLineRendered(d);
+        setCaret(nd, 0);
+        refreshActive();
+        scheduleSave();
+    } else if (e.key === 'Backspace' && off === 0 && d.previousElementSibling) {
+        e.preventDefault();
+        const p = d.previousElementSibling;
+        const pr = p.dataset.raw ?? p.textContent;
+        d.textContent = pr + text;
+        p.remove();
+        setCaret(d, pr.length);
+        scheduleSave();
+    } else if (e.key === 'Delete' && off === text.length && d.nextElementSibling) {
+        e.preventDefault();
+        const n = d.nextElementSibling;
+        d.textContent = text + (n.dataset.raw ?? n.textContent);
+        n.remove();
+        setCaret(d, off);
+        scheduleSave();
+    }
+});
+content.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const t = e.clipboardData.getData('text/plain').replace(/\r?\n/g, ' ');
+    document.execCommand('insertText', false, t);
+});
+content.addEventListener('input', () => { highlightLinks(); refreshActive(); scheduleSave(); });
+
 
 async function finishTitleEdit() {
     if (!isEditingTitle) return;
@@ -473,9 +602,9 @@ async function finishTitleEdit() {
 }
 
 /// ATALHOS ///
-editBtn.addEventListener('click', async (event) => {
-    await editToggle(event);
-});
+// editBtn.addEventListener('click', async (event) => {
+//     await editToggle(event);
+// });
 newBtn.addEventListener('click', createNote);
 
 toggleDeleteBtn.addEventListener('click', () => {

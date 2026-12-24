@@ -10,33 +10,20 @@
     <script src="scripts/locales.js"></script>
 </head>
 <body>
-        <div class="title-bar">
-            <div class="note-list-bar" style="display: flex;">
-                <div>
-                    <!-- <p data-i18n="notes">Notes</p> -->
-                    <i id="newNote-add" class="button fa-solid fa-plus"></i>
-                    <i id="toggleDeleteBtns" class="button fa-solid fa-delete-left"></i>
-                </div>
-            </div>
-            <div class="open-note-bar">
-                <div>
-                    <i id="exit-note" class="button fa-solid fa-arrow-left" onclick="exitNote()"></i>
-                    <p class="title-b" id="title-note" contenteditable="true"></p>
-                </div>
-                <i id="edit-note" class="button fa-solid fa-lock"></i>
-            </div>
+        <div class="title-bar" id="note-list-bar">
+            <i id="newNote-add" class="button fa-solid fa-plus"></i>
+            <i id="toggleDeleteBtns" class="button fa-solid fa-delete-left"></i>
         </div>
         <div id="note-list">
             <div id="tabs"></div>
         </div>
-        <!-- <p class="sep-bar-v"></p> -->
+
         <div class="note-view">
-            <!-- <p class="note-sep-bar"></p> -->
-            <div id="noteContent">
-                <div class="boltnotes-logo-div">
-                    <p class="notes-logo" data-i18n="select-note">Selecione uma nota</p>
-                </div>
+            <div class="title-bar" id="open-note-bar">
+                <i id="exit-note" class="button fa-solid fa-arrow-left" onclick="exitNote()"></i>
+                <p class="title-b" id="title-note" contenteditable="true"></p>
             </div>
+            <div id="noteContent" contenteditable="true"></div>
         </div>
 
 <script src="scripts/sortable.min.js"></script>
