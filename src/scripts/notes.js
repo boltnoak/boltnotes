@@ -6,6 +6,8 @@ const noteTitleElement = document.getElementById('title-note');
 const editBtn = document.getElementById("edit-note");
 const newBtn = document.getElementById("newNote-add");
 const toggleDeleteBtn = document.getElementById('toggleDeleteBtns');
+const exitNoteBtn = document.getElementById('exit-note');
+const noteView = document.querySelector('.note-view');
 document.getElementById('note-list-bar').style.display = 'flex';
 
 /// VARIÁVEIS ///
@@ -400,7 +402,7 @@ async function exitNote() {
         await saveNote();
         editing = false;
     }
-    document.querySelector('.note-view').style.display = 'none';
+    closeElement(noteView, 'is-closing');
 }
 
 /// EDIÇÃO ///

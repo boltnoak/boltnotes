@@ -294,14 +294,7 @@ const mapPopupDiv = document.getElementById('map-popup');
 const mapPopup = document.querySelector('.mapPopup-div');
 mapPopupDiv.addEventListener('click', (e) => {
     if (e.target === mapPopupDiv) {
-        mapPopup.classList.add('close');
-        mapPopupDiv.classList.add('close');
-        
-        mapPopup.addEventListener('animationend', () => {
-            mapPopupDiv.style.display = 'none';
-            mapPopup.classList.remove('close');
-            mapPopupDiv.classList.remove('close');
-        }, { once: true });
+        closeElement(mapPopupDiv, 'close');
     }
 });
 
@@ -681,12 +674,7 @@ document.querySelectorAll('.season-popup-close').forEach(el => {
     el.addEventListener('click', (e) => {
         const seasonPopupDiv = document.querySelector('.season-popup-div');
         if (el.classList.contains('season-popup-close')) {
-            seasonPopupDiv.classList.add('is-closing');
-            
-            seasonPopupDiv.addEventListener('animationend', () => {
-                seasonPopupDiv.style.display = 'none';
-                seasonPopupDiv.classList.remove('is-closing');
-            }, { once: true });
+            closeElement(seasonPopupDiv, 'is-closing');
         }
     })
 });

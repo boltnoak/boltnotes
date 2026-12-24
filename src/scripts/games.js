@@ -1245,6 +1245,9 @@ async function openGamePopup(el) {
 
     ratingTitle.setAttribute('data-i18n', 'rating');
 
+    noteText.contentEditable = "false";
+    noteEditBtn.className = 'button fa-solid fa-pen';
+
     pubText.style.animation = '';
     devText.style.animation = '';
     achieStatusText.style.display = 'flex';
@@ -1507,18 +1510,7 @@ const gamePopupDiv = document.querySelector('.game-popup-div');
 const gamePopup = document.querySelector('.game-popup');
 gamePopupDiv.addEventListener('click', (e) => {
     if (e.target === gamePopupDiv) {
-        gamePopup.classList.add('is-closing');
-
-        const text = document.querySelector('.game-note');
-        const editBtn = document.getElementById('editNote');
-
-        text.contentEditable = "false";
-        editBtn.className = 'button fa-solid fa-pen';
-        
-        gamePopup.addEventListener('animationend', () => {
-            gamePopupDiv.style.display = 'none';
-            gamePopup.classList.remove('is-closing');
-        }, { once: true });
+        closeElement(gamePopupDiv, 'is-closing')
     }
 });
 

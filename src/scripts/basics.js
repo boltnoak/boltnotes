@@ -50,6 +50,13 @@ function saveJson(filePath, data) {
     jsonSaveQueue = result.catch(() => {});
     return result;
 }
+function closeElement(el, closeClass) {
+    el.classList.add(closeClass);
+    el.addEventListener('animationend', () => {
+        el.style.display = 'none';
+        el.classList.remove(closeClass);
+    }, { once: true });
+}
 
 
 

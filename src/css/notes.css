@@ -1,41 +1,17 @@
 @import url(basics.css);
 
-.sep-bar-v {
-    margin: 0 .8vw 2vh .8vw;
-}
-.note-sep-bar {
-    margin: 0 .8vw 1.8vh 0;
-    border: solid .4vh var(--sep-bar);
-    display: none;
-}
-
-/* Lista de notas */
-#note-list {
-    display: flex;
-    flex-direction: column;
-    height: 84.5%;
-    width: 98%;
-    margin: 1.65vh 1vw;
-    overflow-x: hidden;
-    overflow-y: auto;
-    /* position: absolute; */
-    justify-content: space-between;
-    gap: 1.5vh;
-}
 #tabs {
     display: grid;
-    flex-direction: column;
     overflow-y: auto;
     overflow-x: hidden;
-    height: 100%;
+    height: 89.35vh;
     width: 100%;
+    padding: 1.8vh 1vw;
     grid-template-columns: repeat(auto-fill, minmax(20vw, 1fr));
     grid-auto-rows: 30vh;
     gap: 1.5vh .75vw;
+    box-sizing: border-box;
 }
-/* #tabs::-webkit-scrollbar-thumb {
-    display: none;
-} */
 .tab {
     display: flex;
     font-size: 3vh;
@@ -165,24 +141,11 @@ body { position: relative; }
 #editSorting:hover {
     background-color: var(--tab-hover);
 }
-/* #toggleDeleteBtns {
-    background-color: transparent;
-    padding: 1vh .5vw;
-    border-radius: 1vh;
-    text-align: center;
-    transition: all .15s linear;
-    color: var(--text);
-    cursor: pointer;
-    background-color: var(--btn);
-    color: var(--text);
-}
-#toggleDeleteBtns:hover {
-    background-color: var(--btn-hover);
-} */
 
 /* Visualização de notas */
 .note-view {
     display: none;
+    animation: slideIn .15s ease forwards;
     flex-direction: column;
     width: 100%;
     height: 100%;
@@ -192,6 +155,9 @@ body { position: relative; }
     position: absolute;
     background-color: var(--bg);
     top: 0;
+}
+.is-closing {
+    animation: slideOut .15s ease forwards;
 }
 .title-bar {
     display: flex;

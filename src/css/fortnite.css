@@ -157,7 +157,7 @@ body {
     align-items: center;
     padding: 1vh;
     gap: 1vh;
-    animation: popupBGIn .2s ease-in-out;
+    animation: fadeIn .2s ease-in-out;
 }
 #chapter:hover .chapter-image {
     filter: brightness(1.15);
@@ -274,7 +274,7 @@ body {
     border-radius: 2.25vh;
     height: 35vh;
     box-sizing: border-box;
-    animation: popupBGIn .15s ease-in-out;
+    animation: fadeIn .15s ease-in-out;
 }
 .season-div:hover .season-banner,
 .season-div:hover .season-map {
@@ -372,7 +372,7 @@ body {
 } */
 .season-banner,
 .season-info-map {
-    animation: popupBGIn .25s ease-in-out;
+    animation: fadeIn .25s ease-in-out;
 }
 .status-changer  {
     font-size: 1rem;
@@ -638,70 +638,7 @@ body {
 .body-top {
     margin-top: 1vh;
 }
-@keyframes popupIn {
-    from {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-@keyframes popupOut {
-    from {
-        opacity: 1;
-        transform: scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-}
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-@keyframes fadeOut {
-    from {
-        opacity: 1;
-    }
-    to {
-        opacity: 0;
-    }
-}
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: scale(0.8) translateY(100%);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1) translateY(0%);
-    }
-}
-@keyframes slideOut {
-    from {
-        opacity: 1;
-        transform: scale(1) translateY(0%);
-    }
-    to {
-        opacity: 0;
-        transform: scale(0.8) translateY(100%);
-    }
-}
-@keyframes popupBGIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
+
 #season-map, .season-map {
     transition: transform 0.2s ease, filter .15s ease;
     width: 100%;

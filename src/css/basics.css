@@ -1,11 +1,6 @@
 @import url('../fonts/css/all.min.css');
 
-@font-face {
-    font-family: 'Gantari';
-    src: url(../fonts/Gantari-VariableFont.ttf) format('truetype');
-    font-display: block;
-    font-stretch: wider;
-}
+/* FONTS */
 @font-face{
     font-family: 'Montserrat';
     src: url(../fonts/Montserrat-Variable-Font.ttf) format('truetype');
@@ -21,6 +16,66 @@
     src: url(../fonts/ArchivoBlack-Regular.ttf) format('truetype');
     font-display: block;
 }
+
+/* ANIMATIONS */
+@keyframes popupIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+@keyframes popupOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+}
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(100%);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0%);
+    }
+}
+@keyframes slideOut {
+    from {
+        opacity: 1;
+        transform: scale(1) translateY(0%);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.8) translateY(100%);
+    }
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+
 
 i, p {
     color: var(--text);
